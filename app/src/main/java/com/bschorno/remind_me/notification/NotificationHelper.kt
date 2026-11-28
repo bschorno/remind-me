@@ -1,0 +1,91 @@
+package com.bschorno.remind_me.notification
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import com.bschorno.remind_me.MainActivity
+
+object NotificationHelper {
+    const val CHANNEL_ID = "remind_me_channel"
+    const val CHANNEL_NAME = "To-Do Reminders"
+    const val EXTRA_TODO_ID = "extra_todo_id"
+    const val EXTRA_TODO_TITLE = "extra_todo_title"
+    const val EXTRA_TODO_DESC = "extra_todo_desc"
+    const val ACTION_COMPLETE_TODO = "com.bschorno.remind_me.ACTION_COMPLETE_TODO"
+
+    fun createNotificationChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val importance = NotificationManager.IMPORTANCE_HIGH
+            val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
+                description = "Notifications for due tasks and reminders"
+                enableVibration(true)
+            }
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+
+    fun showNotification(context: Context, todoId: Long, title: String, description: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                return
+            }
+        }
+
+        createNotificationChannel(context)
+
+        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+            // SINGLE_TOP: reuse a running MainActivity (delivered via onNewIntent) instead of
+            // destroying and recreating it, which CLEAR_TOP alone would do.
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_TODO_ID, todoId)
+        }
+        val openAppPendingIntent = PendingIntent.getActivity(
+            context,
+            todoId.toInt(),
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val completeIntent = Intent(context, ReminderBroadcastReceiver::class.java).apply {
+            action = ACTION_COMPLETE_TODO
+            putExtra(EXTRA_TODO_ID, todoId)
+        }
+        val completePendingIntent = PendingIntent.getBroadcast(
+            context,
+            (todoId + 10000).toInt(),
+            completeIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(if (description.isNotBlank()) description else "Task due now")
+            .setStyle(NotificationCompat.BigTextStyle().bigText(if (description.isNotBlank()) description else title))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(openAppPendingIntent)
+            .addAction(
+                android.R.drawable.checkbox_on_background,
+                "Mark Complete",
+                completePendingIntent
+            )
+            .build()
+
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        notificationManager.notify(todoId.toInt(), notification)
+    }
+
+    fun cancelNotification(context: Context, todoId: Long) {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        notificationManager.cancel(todoId.toInt())
+    }
+}

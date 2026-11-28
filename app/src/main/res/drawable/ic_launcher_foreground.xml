@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- CARVED / ENGRAVED EFFECT LAYERS -->
+
+    <!-- 1. Bottom-Right Rim Highlight (Light catching bottom rim of carved groove) -->
+    <group
+        android:translateX="-0.8"
+        android:translateY="-0.8">
+        <!-- Bell Loop -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 51,35.5 C 51,32.5 52.3,30 54,30 C 55.7,30 57,32.5 57,35.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.6" />
+        <!-- Bell Body -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 54,36.5 C 46.5,36.5 43.5,43 42.5,50.5 C 41.5,58 38,62.5 33,64.5 C 32.2,64.8 31.5,65.6 31.5,66.5 C 31.5,67.6 32.4,68.5 33.5,68.5 L 74.5,68.5 C 75.6,68.5 76.5,67.6 76.5,66.5 C 76.5,65.6 75.8,64.8 75,64.5 C 70,62.5 66.5,58 65.5,50.5 C 64.5,43 61.5,36.5 54,36.5 Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.6" />
+        <!-- Bell Clapper -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 49.5,68.5 A 4.5,4.5 0 0,0 58.5,68.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.6" />
+    </group>
+
+    <!-- 2. Top-Left Inset Shadow (Shadow inside top/left wall of carved groove) -->
+    <group
+        android:translateX="0.8"
+        android:translateY="1.2">
+        <!-- Bell Loop -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 51,35.5 C 51,32.5 52.3,30 54,30 C 55.7,30 57,32.5 57,35.5"
+            android:strokeColor="#33000000"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.6" />
+        <!-- Bell Body -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 54,36.5 C 46.5,36.5 43.5,43 42.5,50.5 C 41.5,58 38,62.5 33,64.5 C 32.2,64.8 31.5,65.6 31.5,66.5 C 31.5,67.6 32.4,68.5 33.5,68.5 L 74.5,68.5 C 75.6,68.5 76.5,67.6 76.5,66.5 C 76.5,65.6 75.8,64.8 75,64.5 C 70,62.5 66.5,58 65.5,50.5 C 64.5,43 61.5,36.5 54,36.5 Z"
+            android:strokeColor="#33000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.6" />
+        <!-- Bell Clapper -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 49.5,68.5 A 4.5,4.5 0 0,0 58.5,68.5"
+            android:strokeColor="#33000000"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.6" />
+    </group>
+
+    <!-- 3. Core Groove Interior Line (Engraved center path) -->
+    <group>
+        <!-- Bell Loop -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 51,35.5 C 51,32.5 52.3,30 54,30 C 55.7,30 57,32.5 57,35.5"
+            android:strokeColor="#4A4D51"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.0" />
+        <!-- Bell Body -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 54,36.5 C 46.5,36.5 43.5,43 42.5,50.5 C 41.5,58 38,62.5 33,64.5 C 32.2,64.8 31.5,65.6 31.5,66.5 C 31.5,67.6 32.4,68.5 33.5,68.5 L 74.5,68.5 C 75.6,68.5 76.5,67.6 76.5,66.5 C 76.5,65.6 75.8,64.8 75,64.5 C 70,62.5 66.5,58 65.5,50.5 C 64.5,43 61.5,36.5 54,36.5 Z"
+            android:strokeColor="#4A4D51"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.0" />
+        <!-- Bell Clapper -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M 49.5,68.5 A 4.5,4.5 0 0,0 58.5,68.5"
+            android:strokeColor="#4A4D51"
+            android:strokeLineCap="round"
+            android:strokeWidth="3.0" />
+    </group>
+
+</vector>
