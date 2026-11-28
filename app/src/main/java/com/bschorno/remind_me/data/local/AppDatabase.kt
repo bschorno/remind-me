@@ -6,12 +6,15 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
-@Database(entities = [ToDoEntity::class], version = 1, exportSchema = false)
+// Schema changes: see Migrations.kt for the steps.
+@Database(entities = [ToDoEntity::class], version = 1, exportSchema = true)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun toDoDao(): ToDoDao
 
     companion object {
+        const val DATABASE_NAME = "remind_me_db"
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -20,8 +23,8 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "remind_me_db"
-                ).fallbackToDestructiveMigration(true).build()
+                    DATABASE_NAME
+                ).addMigrations(*ALL_MIGRATIONS).build()
                 INSTANCE = instance
                 instance
             }
