@@ -32,7 +32,13 @@ object NotificationHelper {
         }
     }
 
-    fun showNotification(context: Context, todoId: Long, title: String, description: String) {
+    fun showNotification(
+        context: Context,
+        todoId: Long,
+        title: String,
+        description: String,
+        isOverdue: Boolean = false
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 return
@@ -68,7 +74,13 @@ object NotificationHelper {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(title)
-            .setContentText(if (description.isNotBlank()) description else "Task due now")
+            .setContentText(
+                when {
+                    description.isNotBlank() -> description
+                    isOverdue -> "Overdue"
+                    else -> "Task due now"
+                }
+            )
             .setStyle(NotificationCompat.BigTextStyle().bigText(if (description.isNotBlank()) description else title))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -82,6 +94,12 @@ object NotificationHelper {
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         notificationManager.notify(todoId.toInt(), notification)
+    }
+
+    fun isNotificationActive(context: Context, todoId: Long): Boolean {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return false
+        return notificationManager.activeNotifications.any { it.id == todoId.toInt() }
     }
 
     fun cancelNotification(context: Context, todoId: Long) {

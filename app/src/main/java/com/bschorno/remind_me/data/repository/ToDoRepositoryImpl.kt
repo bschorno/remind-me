@@ -7,6 +7,7 @@ import com.bschorno.remind_me.data.model.RecurrenceInterval
 import com.bschorno.remind_me.data.model.ToDoItem
 import com.bschorno.remind_me.notification.AlarmScheduler
 import com.bschorno.remind_me.notification.NotificationHelper
+import com.bschorno.remind_me.notification.planReminderRestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -108,11 +109,19 @@ class ToDoRepositoryImpl(
     }
 
     override suspend fun rescheduleAllNotifications() {
-        val pendingEntities = toDoDao.getPendingToDosWithDueDates()
-        val now = System.currentTimeMillis()
-        pendingEntities.map { it.toDomainModel() }.forEach { item ->
-            if (item.notificationEnabled && item.dueDateMillis != null && item.dueDateMillis > now) {
-                AlarmScheduler.scheduleAlarm(context, item)
+        val pending = toDoDao.getPendingToDosWithDueDates().map { it.toDomainModel() }
+        val plan = planReminderRestore(pending, System.currentTimeMillis())
+
+        plan.toSchedule.forEach { item ->
+            AlarmScheduler.scheduleAlarm(context, item)
+        }
+        // These came due while no alarm existed (device off), so they would otherwise
+        // never fire. Skip any still on screen (e.g. after an app update) to avoid re-alerting.
+        plan.overdue.forEach { item ->
+            if (!NotificationHelper.isNotificationActive(context, item.id)) {
+                NotificationHelper.showNotification(
+                    context, item.id, item.title, item.description, isOverdue = true
+                )
             }
         }
     }
