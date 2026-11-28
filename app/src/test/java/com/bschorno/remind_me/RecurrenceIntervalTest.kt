@@ -2,78 +2,10 @@ package com.bschorno.remind_me
 
 import com.bschorno.remind_me.data.model.RecurrenceInterval
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 
 class RecurrenceIntervalTest {
-
-    @Test
-    fun testNoneRecurrenceReturnsSameTime() {
-        val baseTime = System.currentTimeMillis() + 100000
-        val nextTime = RecurrenceInterval.NONE.calculateNextDueDate(baseTime)
-        assertEquals(baseTime, nextTime)
-    }
-
-    @Test
-    fun testDailyRecurrenceInFuture() {
-        val now = System.currentTimeMillis()
-        val baseCalendar = Calendar.getInstance().apply {
-            timeInMillis = now + 60000 // 1 minute in future
-        }
-        val expectedCalendar = (baseCalendar.clone() as Calendar).apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-        }
-
-        val nextDueDate = RecurrenceInterval.DAILY.calculateNextDueDate(baseCalendar.timeInMillis)
-        assertEquals(expectedCalendar.timeInMillis, nextDueDate)
-        assertTrue(nextDueDate > now)
-    }
-
-    @Test
-    fun testWeeklyRecurrence() {
-        val now = System.currentTimeMillis()
-        val baseCalendar = Calendar.getInstance().apply {
-            timeInMillis = now + 60000
-        }
-        val expectedCalendar = (baseCalendar.clone() as Calendar).apply {
-            add(Calendar.WEEK_OF_YEAR, 1)
-        }
-
-        val nextDueDate = RecurrenceInterval.WEEKLY.calculateNextDueDate(baseCalendar.timeInMillis)
-        assertEquals(expectedCalendar.timeInMillis, nextDueDate)
-        assertTrue(nextDueDate > now)
-    }
-
-    @Test
-    fun testMonthlyRecurrence() {
-        val now = System.currentTimeMillis()
-        val baseCalendar = Calendar.getInstance().apply {
-            timeInMillis = now + 60000
-        }
-        val expectedCalendar = (baseCalendar.clone() as Calendar).apply {
-            add(Calendar.MONTH, 1)
-        }
-
-        val nextDueDate = RecurrenceInterval.MONTHLY.calculateNextDueDate(baseCalendar.timeInMillis)
-        assertEquals(expectedCalendar.timeInMillis, nextDueDate)
-        assertTrue(nextDueDate > now)
-    }
-
-    @Test
-    fun testYearlyRecurrence() {
-        val now = System.currentTimeMillis()
-        val baseCalendar = Calendar.getInstance().apply {
-            timeInMillis = now + 60000
-        }
-        val expectedCalendar = (baseCalendar.clone() as Calendar).apply {
-            add(Calendar.YEAR, 1)
-        }
-
-        val nextDueDate = RecurrenceInterval.YEARLY.calculateNextDueDate(baseCalendar.timeInMillis)
-        assertEquals(expectedCalendar.timeInMillis, nextDueDate)
-        assertTrue(nextDueDate > now)
-    }
 
     private fun local(year: Int, month: Int, day: Int, hour: Int = 9, minute: Int = 0): Long =
         Calendar.getInstance().apply {
@@ -81,71 +13,79 @@ class RecurrenceIntervalTest {
             set(year, month, day, hour, minute)
         }.timeInMillis
 
-    /** A "now" well before every date used below, so only the series logic is tested. */
-    private val longAgo = local(2000, Calendar.JANUARY, 1)
+    private fun next(
+        interval: RecurrenceInterval,
+        completedAt: Long,
+        due: Long?,
+        every: Int = 1
+    ) = interval.nextDueDateAfterCompletion(completedAt, due, every)
+
+    // Completed Wednesday 2027-03-10 at 14:30.
+    private val wednesdayAfternoon = local(2027, Calendar.MARCH, 10, hour = 14, minute = 30)
 
     @Test
-    fun monthlyFromThe31stDoesNotDriftAfterShortMonths() {
-        val anchor = local(2027, Calendar.JANUARY, 31)
-        val expected = listOf(
-            local(2027, Calendar.FEBRUARY, 28),
-            local(2027, Calendar.MARCH, 31),
-            local(2027, Calendar.APRIL, 30),
-            local(2027, Calendar.MAY, 31)
+    fun weeklyCompletedBeforeDueCountsFromToday() {
+        // Due next Sunday at 9:00, but done early on Wednesday: next Wednesday at 9:00,
+        // not the Sunday after next.
+        val due = local(2027, Calendar.MARCH, 14)
+        assertEquals(local(2027, Calendar.MARCH, 17), next(RecurrenceInterval.WEEKLY, wednesdayAfternoon, due))
+    }
+
+    @Test
+    fun weeklyCompletedOverdueCountsFromToday() {
+        val dueLastMonth = local(2027, Calendar.FEBRUARY, 1)
+        assertEquals(local(2027, Calendar.MARCH, 17), next(RecurrenceInterval.WEEKLY, wednesdayAfternoon, dueLastMonth))
+    }
+
+    @Test
+    fun keepsTheDueTimeOfDay() {
+        val due = local(2027, Calendar.MARCH, 9, hour = 7, minute = 15)
+        assertEquals(
+            local(2027, Calendar.MARCH, 11, hour = 7, minute = 15),
+            next(RecurrenceInterval.DAILY, wednesdayAfternoon, due)
         )
-
-        var due = anchor
-        val actual = expected.map {
-            due = RecurrenceInterval.MONTHLY.calculateNextDueDate(due, anchor, longAgo)
-            due
-        }
-
-        assertEquals(expected, actual)
     }
 
     @Test
-    fun yearlyFromLeapDayReturnsToLeapDay() {
-        val anchor = local(2028, Calendar.FEBRUARY, 29)
-        val y2029 = RecurrenceInterval.YEARLY.calculateNextDueDate(anchor, anchor, longAgo)
-        assertEquals(local(2029, Calendar.FEBRUARY, 28), y2029)
-
-        val y2030 = RecurrenceInterval.YEARLY.calculateNextDueDate(y2029, anchor, longAgo)
-        val y2031 = RecurrenceInterval.YEARLY.calculateNextDueDate(y2030, anchor, longAgo)
-        val y2032 = RecurrenceInterval.YEARLY.calculateNextDueDate(y2031, anchor, longAgo)
-        assertEquals(local(2032, Calendar.FEBRUARY, 29), y2032)
+    fun withoutDueDateUsesCompletionTime() {
+        assertEquals(
+            local(2027, Calendar.MARCH, 11, hour = 14, minute = 30),
+            next(RecurrenceInterval.DAILY, wednesdayAfternoon, due = null)
+        )
     }
 
     @Test
-    fun overdueMonthlyCatchUpKeepsAnchorDay() {
-        // Completed long after the due date: skip to the first occurrence after "now",
-        // still on the 31st where the month has one (stepping used to land on the 28th).
-        val anchor = local(2027, Calendar.JANUARY, 31)
-        val now = local(2027, Calendar.MAY, 10)
-
-        val next = RecurrenceInterval.MONTHLY.calculateNextDueDate(anchor, anchor, now)
-
-        assertEquals(local(2027, Calendar.MAY, 31), next)
+    fun customPeriodsMultiplyTheUnit() {
+        val due = local(2027, Calendar.MARCH, 10)
+        assertEquals(local(2027, Calendar.MARCH, 12), next(RecurrenceInterval.DAILY, wednesdayAfternoon, due, every = 2))
+        assertEquals(local(2027, Calendar.MARCH, 31), next(RecurrenceInterval.WEEKLY, wednesdayAfternoon, due, every = 3))
+        assertEquals(local(2027, Calendar.SEPTEMBER, 10), next(RecurrenceInterval.MONTHLY, wednesdayAfternoon, due, every = 6))
+        assertEquals(local(2029, Calendar.MARCH, 10), next(RecurrenceInterval.YEARLY, wednesdayAfternoon, due, every = 2))
     }
 
     @Test
-    fun overdueDailyCatchUpKeepsTimeOfDay() {
-        val anchor = local(2027, Calendar.MARCH, 1, hour = 7, minute = 30)
-        val now = local(2027, Calendar.MARCH, 5, hour = 12, minute = 0)
-
-        val next = RecurrenceInterval.DAILY.calculateNextDueDate(anchor, anchor, now)
-
-        assertEquals(local(2027, Calendar.MARCH, 6, hour = 7, minute = 30), next)
+    fun everyBelowOneIsTreatedAsOne() {
+        val due = local(2027, Calendar.MARCH, 10)
+        assertEquals(local(2027, Calendar.MARCH, 11), next(RecurrenceInterval.DAILY, wednesdayAfternoon, due, every = 0))
     }
 
     @Test
-    fun testOverdueDailyTaskCalculatesFutureDueDate() {
-        val now = System.currentTimeMillis()
-        // Base time was 5 days ago
-        val pastCalendar = Calendar.getInstance().apply {
-            timeInMillis = now - (5 * 24 * 60 * 60 * 1000L)
-        }
+    fun monthlyFromTheEndOfAMonthClampsToTheShorterMonth() {
+        val jan31 = local(2027, Calendar.JANUARY, 31)
+        assertEquals(local(2027, Calendar.FEBRUARY, 28), next(RecurrenceInterval.MONTHLY, jan31, jan31))
+    }
 
-        val nextDueDate = RecurrenceInterval.DAILY.calculateNextDueDate(pastCalendar.timeInMillis)
-        assertTrue("Next due date must be strictly in the future", nextDueDate > now)
+    @Test
+    fun nextDateIsAlwaysAfterCompletionEvenLateAtNight() {
+        // Due at 00:05, completed at 23:59: tomorrow 00:05 is still in the future.
+        val completedLate = local(2027, Calendar.MARCH, 10, hour = 23, minute = 59)
+        val due = local(2027, Calendar.MARCH, 10, hour = 0, minute = 5)
+        assertEquals(local(2027, Calendar.MARCH, 11, hour = 0, minute = 5), next(RecurrenceInterval.DAILY, completedLate, due))
+    }
+
+    @Test
+    fun noneKeepsTheDueDate() {
+        val due = local(2027, Calendar.MARCH, 14)
+        assertEquals(due, next(RecurrenceInterval.NONE, wednesdayAfternoon, due))
     }
 }

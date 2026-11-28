@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.bschorno.remind_me.R
 import com.bschorno.remind_me.ui.formatDateTime
+import com.bschorno.remind_me.ui.recurrenceLabel
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -231,7 +232,7 @@ fun ToDoItemCard(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = stringResource(item.recurrenceInterval.labelRes),
+                                    text = recurrenceLabel(item.recurrenceInterval, item.recurrenceEvery),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer

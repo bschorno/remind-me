@@ -82,4 +82,13 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     "ksp"(libs.androidx.room.compiler)
+
+    constraints {
+        // Not used directly: lifts the transitive 1.7.3 to the version room-testing's
+        // kotlinx-serialization-json needs. With 1.7.3 in the app, Gradle pins it for
+        // androidTest too and MigrationTestHelper fails with AbstractMethodError.
+        implementation(libs.kotlinx.serialization.core) {
+            because("room-testing (MigrationTestHelper) needs kotlinx-serialization 1.8+")
+        }
+    }
 }

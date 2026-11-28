@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.bschorno.remind_me.R
 import com.bschorno.remind_me.ui.formatDateTime
+import com.bschorno.remind_me.ui.recurrenceLabel
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -314,7 +315,7 @@ fun ToDoDetailPane(
             if (!item.isCompleted && item.recurrenceInterval != RecurrenceInterval.NONE) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.detail_recurring_hint, stringResource(item.recurrenceInterval.labelRes)),
+                    text = stringResource(R.string.detail_recurring_hint, recurrenceLabel(item.recurrenceInterval, item.recurrenceEvery)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                     textAlign = TextAlign.Center,
@@ -388,7 +389,7 @@ fun ToDoDetailPane(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = stringResource(item.recurrenceInterval.labelRes),
+                                text = recurrenceLabel(item.recurrenceInterval, item.recurrenceEvery),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface

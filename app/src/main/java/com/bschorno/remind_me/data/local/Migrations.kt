@@ -1,5 +1,7 @@
 package com.bschorno.remind_me.data.local
 
+import androidx.room.DeleteColumn
+import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 
 /**
@@ -25,3 +27,7 @@ import androidx.room.migration.Migration
  * 4. Run MigrationTest (connectedDebugAndroidTest).
  */
 val ALL_MIGRATIONS: Array<Migration> = arrayOf()
+
+/** Auto-migration 3 -> 4 needs to be told the dropped column is intentional. */
+@DeleteColumn(tableName = "todo_items", columnName = "recurrenceAnchorMillis")
+class Migration3To4 : AutoMigrationSpec

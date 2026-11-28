@@ -1,5 +1,6 @@
 package com.bschorno.remind_me.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.bschorno.remind_me.data.model.Priority
@@ -15,7 +16,8 @@ data class ToDoEntity(
     val description: String,
     val dueDateMillis: Long?,
     val recurrenceInterval: String,
-    val recurrenceAnchorMillis: Long? = null,
+    @ColumnInfo(defaultValue = "1")
+    val recurrenceEvery: Int = 1,
     val iconName: String,
     val category: String,
     val priority: String,
@@ -31,7 +33,7 @@ data class ToDoEntity(
             title = title,
             description = description,
             dueDateMillis = dueDateMillis,
-            recurrenceAnchorMillis = recurrenceAnchorMillis,
+            recurrenceEvery = recurrenceEvery.coerceAtLeast(1),
             recurrenceInterval = try {
                 RecurrenceInterval.valueOf(recurrenceInterval)
             } catch (e: Exception) {
@@ -56,7 +58,7 @@ data class ToDoEntity(
                 description = item.description,
                 dueDateMillis = item.dueDateMillis,
                 recurrenceInterval = item.recurrenceInterval.name,
-                recurrenceAnchorMillis = item.recurrenceAnchorMillis,
+                recurrenceEvery = item.recurrenceEvery,
                 iconName = item.icon.iconName,
                 category = item.category,
                 priority = item.priority.name,

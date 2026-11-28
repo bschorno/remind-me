@@ -139,27 +139,33 @@ class ToDoRepositoryTest {
     }
 
     @Test
-    fun testCompletingMonthlyFromThe31stKeepsAnchorDay() = runTest {
-        fun local(year: Int, month: Int, day: Int) = Calendar.getInstance().apply {
+    fun testCompletingBeforeDueCountsFromCompletionDay() = runTest {
+        // Due far in the future (at 9:00), but completed today: next is today + 2 weeks.
+        val farFutureDue = Calendar.getInstance().apply {
             clear()
-            set(year, month, day, 9, 0)
+            set(2099, Calendar.JANUARY, 31, 9, 0)
         }.timeInMillis
-
-        // Far future so "now" never interferes with the series.
         val id = repository.insertToDo(
             ToDoItem(
-                title = "Pay rent",
-                dueDateMillis = local(2099, Calendar.JANUARY, 31),
-                recurrenceInterval = RecurrenceInterval.MONTHLY
+                title = "Clean coffee machine",
+                dueDateMillis = farFutureDue,
+                recurrenceInterval = RecurrenceInterval.WEEKLY,
+                recurrenceEvery = 2
             )
         )
 
-        val feb = repository.completeToDo(id)!!
-        assertEquals(local(2099, Calendar.FEBRUARY, 28), feb.dueDateMillis)
-        assertEquals(local(2099, Calendar.JANUARY, 31), feb.recurrenceAnchorMillis)
+        val next = repository.completeToDo(id)!!
 
-        val mar = repository.completeToDo(id)!!
-        assertEquals(local(2099, Calendar.MARCH, 31), mar.dueDateMillis)
+        val expected = Calendar.getInstance().apply {
+            timeInMillis = next.completedAtMillis!!
+            set(Calendar.HOUR_OF_DAY, 9)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.WEEK_OF_YEAR, 2)
+        }.timeInMillis
+        assertEquals(expected, next.dueDateMillis)
+        assertEquals(2, repository.getToDoByIdDirect(id)?.recurrenceEvery)
     }
 
     @Test

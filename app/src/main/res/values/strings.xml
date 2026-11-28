@@ -26,6 +26,40 @@
     <string name="recurrence_weekly">Weekly</string>
     <string name="recurrence_monthly">Monthly</string>
     <string name="recurrence_yearly">Yearly</string>
+    <!-- Custom periods (every N units, N >= 2 in practice). -->
+    <plurals name="recurrence_every_days">
+        <item quantity="one">Every %d day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <plurals name="recurrence_every_weeks">
+        <item quantity="one">Every %d week</item>
+        <item quantity="other">Every %d weeks</item>
+    </plurals>
+    <plurals name="recurrence_every_months">
+        <item quantity="one">Every %d month</item>
+        <item quantity="other">Every %d months</item>
+    </plurals>
+    <plurals name="recurrence_every_years">
+        <item quantity="one">Every %d year</item>
+        <item quantity="other">Every %d years</item>
+    </plurals>
+    <!-- Unit after the number in the dialog's "Every [- 2 +] days" stepper. -->
+    <plurals name="recurrence_unit_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="recurrence_unit_weeks">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="recurrence_unit_months">
+        <item quantity="one">month</item>
+        <item quantity="other">months</item>
+    </plurals>
+    <plurals name="recurrence_unit_years">
+        <item quantity="one">year</item>
+        <item quantity="other">years</item>
+    </plurals>
 
     <string name="icon_check">Checkmark</string>
     <string name="icon_alarm">Alarm</string>
@@ -79,7 +113,7 @@
     <string name="detail_reopen">Completed (Tap to reopen)</string>
     <string name="detail_complete_recurring">Complete &amp; Reset Recurrence</string>
     <string name="detail_mark_complete">Mark Complete</string>
-    <string name="detail_recurring_hint">This is a recurring task (%1$s). Completing it will reset the due date to the next occurrence.</string>
+    <string name="detail_recurring_hint">This task repeats (%1$s). Completing it schedules the next one counted from the day you complete it.</string>
     <string name="detail_schedule_header">Schedule &amp; Reminders</string>
     <string name="detail_due_date">Due Date</string>
     <string name="detail_recurrence">Recurrence</string>
@@ -108,6 +142,9 @@
     <string name="edit_set_due">Set</string>
     <string name="edit_change_due">Change</string>
     <string name="edit_repeat">Repeat</string>
+    <string name="edit_repeat_every">Every</string>
+    <string name="edit_repeat_decrease">Decrease repeat interval</string>
+    <string name="edit_repeat_increase">Increase repeat interval</string>
     <string name="edit_reminder">Reminder Notification</string>
     <string name="edit_reminder_hint">Send notification when task is due</string>
     <string name="edit_create">Create Task</string>

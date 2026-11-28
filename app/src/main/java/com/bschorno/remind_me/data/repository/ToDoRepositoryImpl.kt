@@ -77,14 +77,15 @@ class ToDoRepositoryImpl(
         val now = System.currentTimeMillis()
 
         val updatedItem = if (currentItem.recurrenceInterval != RecurrenceInterval.NONE) {
-            // Recurring task: reset due date to next recurring interval, counted from the
-            // series' anchor so a clamped date (Jan 31 -> Feb 28) doesn't become the new base.
-            val baseTime = currentItem.dueDateMillis ?: now
-            val anchor = currentItem.recurrenceAnchorMillis ?: baseTime
-            val nextDueDate = currentItem.recurrenceInterval.calculateNextDueDate(baseTime, anchor, now)
+            // Recurring task: the next occurrence counts from today (the completion day), not
+            // from the old due date, so completing early or late restarts the period.
+            val nextDueDate = currentItem.recurrenceInterval.nextDueDateAfterCompletion(
+                completedAtMillis = now,
+                dueDateMillis = currentItem.dueDateMillis,
+                every = currentItem.recurrenceEvery
+            )
             currentItem.copy(
                 dueDateMillis = nextDueDate,
-                recurrenceAnchorMillis = anchor,
                 snoozedUntilMillis = null,
                 isCompleted = false,
                 completedAtMillis = now

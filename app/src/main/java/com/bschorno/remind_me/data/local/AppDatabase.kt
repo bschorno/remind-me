@@ -10,13 +10,16 @@ import androidx.room.TypeConverters
 // Schema changes: see Migrations.kt for the steps.
 @Database(
     entities = [ToDoEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // 1 -> 2: nullable todo_items.recurrenceAnchorMillis (null = anchored at due date).
         AutoMigration(from = 1, to = 2),
         // 2 -> 3: nullable todo_items.snoozedUntilMillis (null = not snoozed).
-        AutoMigration(from = 2, to = 3)
+        AutoMigration(from = 2, to = 3),
+        // 3 -> 4: recurrenceEvery INTEGER NOT NULL DEFAULT 1 (every N units); drops
+        // recurrenceAnchorMillis, unused since next dates count from the completion day.
+        AutoMigration(from = 3, to = 4, spec = Migration3To4::class)
     ]
 )
 @TypeConverters(Converters::class)

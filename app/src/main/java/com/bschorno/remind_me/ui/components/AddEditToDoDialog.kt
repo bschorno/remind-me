@@ -21,10 +21,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
@@ -56,6 +58,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.bschorno.remind_me.R
 import com.bschorno.remind_me.ui.formatDateTime
+import com.bschorno.remind_me.ui.recurrenceUnitLabel
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -88,6 +91,7 @@ fun AddEditToDoDialog(
     var priority by remember { mutableStateOf(editingToDo?.priority ?: Priority.MEDIUM) }
     var icon by remember { mutableStateOf(editingToDo?.icon ?: ToDoIcon.CHECK) }
     var recurrenceInterval by remember { mutableStateOf(editingToDo?.recurrenceInterval ?: RecurrenceInterval.NONE) }
+    var recurrenceEvery by remember { mutableIntStateOf(editingToDo?.recurrenceEvery ?: 1) }
     var dueDateMillis by remember { mutableStateOf<Long?>(editingToDo?.dueDateMillis) }
     var notificationEnabled by remember { mutableStateOf(editingToDo?.notificationEnabled ?: true) }
 
@@ -395,6 +399,16 @@ fun AddEditToDoDialog(
                     }
                 }
 
+                // Custom period: "Every [- N +] days". The chips above pick the unit.
+                if (recurrenceInterval != RecurrenceInterval.NONE) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    RecurrenceEveryStepper(
+                        interval = recurrenceInterval,
+                        every = recurrenceEvery,
+                        onEveryChange = { recurrenceEvery = it }
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Notification Switch
@@ -481,11 +495,8 @@ fun AddEditToDoDialog(
                                 icon = icon,
                                 recurrenceInterval = recurrenceInterval,
                                 dueDateMillis = dueDateMillis,
-                                // Keep the series anchor unless the user picked a new date,
-                                // which then starts a new series (null = anchored at due date).
-                                recurrenceAnchorMillis = editingToDo?.recurrenceAnchorMillis
-                                    ?.takeIf { dueDateMillis == editingToDo?.dueDateMillis },
-                                // Likewise keep an active snooze; a new due date replaces it.
+                                recurrenceEvery = if (recurrenceInterval == RecurrenceInterval.NONE) 1 else recurrenceEvery,
+                                // Keep an active snooze unless a new due date replaces it.
                                 snoozedUntilMillis = editingToDo?.snoozedUntilMillis
                                     ?.takeIf { dueDateMillis == editingToDo?.dueDateMillis },
                                 notificationEnabled = notificationEnabled,
@@ -541,6 +552,50 @@ fun AddEditToDoDialog(
     if (showExactAlarmDialog) {
         ExactAlarmPermissionDialog(
             onDismiss = { showExactAlarmDialog = false }
+        )
+    }
+}
+
+private const val MAX_RECURRENCE_EVERY = 365
+
+/** "Every [-] 2 [+] days": how many [interval] units a task repeats after. */
+@Composable
+private fun RecurrenceEveryStepper(
+    interval: RecurrenceInterval,
+    every: Int,
+    onEveryChange: (Int) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.edit_repeat_every),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        IconButton(
+            onClick = { onEveryChange(every - 1) },
+            enabled = every > 1
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Remove,
+                contentDescription = stringResource(R.string.edit_repeat_decrease)
+            )
+        }
+        Text(
+            text = every.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        IconButton(
+            onClick = { onEveryChange(every + 1) },
+            enabled = every < MAX_RECURRENCE_EVERY
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Add,
+                contentDescription = stringResource(R.string.edit_repeat_increase)
+            )
+        }
+        Text(
+            text = recurrenceUnitLabel(interval, every),
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }

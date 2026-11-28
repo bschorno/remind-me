@@ -2,9 +2,9 @@ package com.bschorno.remind_me.data.model
 
 import androidx.annotation.StringRes
 import com.bschorno.remind_me.R
-
 import java.util.Calendar
 
+/** The unit a task repeats in; how many of them is [ToDoItem.recurrenceEvery]. */
 enum class RecurrenceInterval(@StringRes val labelRes: Int) {
     NONE(R.string.recurrence_none),
     DAILY(R.string.recurrence_daily),
@@ -13,42 +13,39 @@ enum class RecurrenceInterval(@StringRes val labelRes: Int) {
     YEARLY(R.string.recurrence_yearly);
 
     /**
-     * The first occurrence after both [fromTimeMillis] (the current due date) and [nowMillis].
+     * The next due date after completing a task: [every] units counted from the day it was
+     * completed, whether it was early, on time or overdue. A weekly task done on a Wednesday
+     * is next due the following Wednesday.
      *
-     * Occurrences are computed as `anchor + k intervals`, never by stepping from the previous
-     * (possibly clamped) occurrence. Stepping drifts: monthly from Jan 31 would go
-     * Feb 28 -> Mar 28 -> Apr 28 forever, and yearly from Feb 29 would stick to Feb 28.
-     * Computed from the anchor it goes Feb 28 -> Mar 31 -> Apr 30, and Feb 28 -> Feb 29.
+     * The time of day is kept from [dueDateMillis], so a 9:00 reminder stays at 9:00; without
+     * a due date the completion time is used. Month and year steps clamp to the last day of
+     * shorter months (Jan 31 + 1 month = Feb 28).
      *
-     * @param anchorMillis the date the series was originally set to; defaults to
-     *   [fromTimeMillis] for series that have no stored anchor yet.
+     * @param every how many units, at least 1.
      */
-    fun calculateNextDueDate(
-        fromTimeMillis: Long,
-        anchorMillis: Long = fromTimeMillis,
-        nowMillis: Long = System.currentTimeMillis()
-    ): Long {
-        if (this == NONE) return fromTimeMillis
+    fun nextDueDateAfterCompletion(completedAtMillis: Long, dueDateMillis: Long?, every: Int): Long {
+        if (this == NONE) return dueDateMillis ?: completedAtMillis
 
-        val threshold = maxOf(fromTimeMillis, nowMillis)
-        var k = 1
-        while (true) {
-            val candidate = occurrence(anchorMillis, k)
-            if (candidate > threshold) return candidate
-            k++
+        val calendar = Calendar.getInstance().apply { timeInMillis = completedAtMillis }
+        if (dueDateMillis != null) {
+            val due = Calendar.getInstance().apply { timeInMillis = dueDateMillis }
+            for (field in TIME_OF_DAY_FIELDS) calendar.set(field, due.get(field))
         }
-    }
 
-    /** The k-th occurrence after [anchorMillis]. Calendar.add clamps to the month's last day. */
-    private fun occurrence(anchorMillis: Long, k: Int): Long {
-        val calendar = Calendar.getInstance().apply { timeInMillis = anchorMillis }
+        val count = every.coerceAtLeast(1)
         when (this) {
             NONE -> Unit
-            DAILY -> calendar.add(Calendar.DAY_OF_YEAR, k)
-            WEEKLY -> calendar.add(Calendar.WEEK_OF_YEAR, k)
-            MONTHLY -> calendar.add(Calendar.MONTH, k)
-            YEARLY -> calendar.add(Calendar.YEAR, k)
+            DAILY -> calendar.add(Calendar.DAY_OF_YEAR, count)
+            WEEKLY -> calendar.add(Calendar.WEEK_OF_YEAR, count)
+            MONTHLY -> calendar.add(Calendar.MONTH, count)
+            YEARLY -> calendar.add(Calendar.YEAR, count)
         }
         return calendar.timeInMillis
+    }
+
+    private companion object {
+        val TIME_OF_DAY_FIELDS = intArrayOf(
+            Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND
+        )
     }
 }
