@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.bschorno.remind_me.MainActivity
+import com.bschorno.remind_me.R
 
 object NotificationHelper {
     const val CHANNEL_ID = "remind_me_channel"
@@ -72,7 +73,8 @@ object NotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ContextCompat.getColor(context, R.color.notification_accent))
             .setContentTitle(title)
             .setContentText(
                 when {
@@ -86,7 +88,7 @@ object NotificationHelper {
             .setAutoCancel(true)
             .setContentIntent(openAppPendingIntent)
             .addAction(
-                android.R.drawable.checkbox_on_background,
+                R.drawable.ic_notification_check,
                 "Mark Complete",
                 completePendingIntent
             )
