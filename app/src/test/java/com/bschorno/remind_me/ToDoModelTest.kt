@@ -53,4 +53,20 @@ class ToDoModelTest {
         assertEquals(ToDoIcon.CHECK, ToDoIcon.fromName("INVALID_ICON"))
         assertEquals(ToDoIcon.CHECK, ToDoIcon.fromName(null))
     }
+
+    @Test
+    fun testReminderAtUsesSnoozeOnlyWhenLaterThanDueDate() {
+        val due = 1_000_000L
+        assertEquals(due, ToDoItem(title = "t", dueDateMillis = due).reminderAtMillis)
+        assertEquals(due + 5, ToDoItem(title = "t", dueDateMillis = due, snoozedUntilMillis = due + 5).reminderAtMillis)
+        // A stale snooze from before the due date was moved later must not fire early.
+        assertEquals(due, ToDoItem(title = "t", dueDateMillis = due, snoozedUntilMillis = due - 5).reminderAtMillis)
+        assertEquals(null, ToDoItem(title = "t", dueDateMillis = null, snoozedUntilMillis = due).reminderAtMillis)
+    }
+
+    @Test
+    fun testSnoozeSurvivesEntityRoundTrip() {
+        val item = ToDoItem(id = 3, title = "t", dueDateMillis = 10L, snoozedUntilMillis = 20L)
+        assertEquals(item, ToDoEntity.fromDomainModel(item).toDomainModel())
+    }
 }

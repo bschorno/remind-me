@@ -15,5 +15,12 @@ data class ToDoItem(
     val isCompleted: Boolean = false,
     val completedAtMillis: Long? = null,
     val createdAtMillis: Long = System.currentTimeMillis(),
-    val notificationEnabled: Boolean = true
-)
+    val notificationEnabled: Boolean = true,
+    /** Set by the notification's Snooze action: re-notify then instead of at the due date.
+     *  Does not move [dueDateMillis] (the task stays overdue); cleared on completion. */
+    val snoozedUntilMillis: Long? = null
+) {
+    /** When the next reminder should fire: the snooze if it is later than the due date. */
+    val reminderAtMillis: Long?
+        get() = dueDateMillis?.let { due -> maxOf(due, snoozedUntilMillis ?: due) }
+}

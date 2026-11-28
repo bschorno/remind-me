@@ -23,6 +23,21 @@ class ReminderRestoreTest {
     }
 
     @Test
+    fun overdueButSnoozedIntoTheFutureIsRescheduledNotNotified() {
+        val snoozed = ToDoItem(
+            id = 1, title = "Snoozed", dueDateMillis = now - 60_000, snoozedUntilMillis = now + 60_000
+        )
+        val snoozeExpired = ToDoItem(
+            id = 2, title = "Snooze ran out", dueDateMillis = now - 60_000, snoozedUntilMillis = now - 1
+        )
+
+        val plan = planReminderRestore(listOf(snoozed, snoozeExpired), now)
+
+        assertEquals(listOf(1L), plan.toSchedule.map { it.id })
+        assertEquals(listOf(2L), plan.overdue.map { it.id })
+    }
+
+    @Test
     fun dueExactlyNowCountsAsOverdue() {
         val item = ToDoItem(id = 1, title = "Now", dueDateMillis = now)
 

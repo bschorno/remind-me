@@ -20,6 +20,8 @@ object NotificationHelper {
     const val EXTRA_TODO_TITLE = "extra_todo_title"
     const val EXTRA_TODO_DESC = "extra_todo_desc"
     const val ACTION_COMPLETE_TODO = "com.bschorno.remind_me.ACTION_COMPLETE_TODO"
+    const val ACTION_SNOOZE_TODO = "com.bschorno.remind_me.ACTION_SNOOZE_TODO"
+    const val SNOOZE_DURATION_MILLIS = 15 * 60 * 1000L
 
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -72,6 +74,19 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Distinct from the complete PendingIntent through its action (PendingIntents match on
+        // action + component + data, not extras), so the same request code is fine.
+        val snoozeIntent = Intent(context, ReminderBroadcastReceiver::class.java).apply {
+            action = ACTION_SNOOZE_TODO
+            putExtra(EXTRA_TODO_ID, todoId)
+        }
+        val snoozePendingIntent = PendingIntent.getBroadcast(
+            context,
+            todoId.toInt(),
+            snoozeIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.notification_accent))
@@ -91,6 +106,11 @@ object NotificationHelper {
                 R.drawable.ic_notification_check,
                 "Mark Complete",
                 completePendingIntent
+            )
+            .addAction(
+                R.drawable.ic_notification_snooze,
+                "Snooze ${SNOOZE_DURATION_MILLIS / 60_000} min",
+                snoozePendingIntent
             )
             .build()
 

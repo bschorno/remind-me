@@ -476,6 +476,9 @@ fun AddEditToDoDialog(
                                 // which then starts a new series (null = anchored at due date).
                                 recurrenceAnchorMillis = editingToDo?.recurrenceAnchorMillis
                                     ?.takeIf { dueDateMillis == editingToDo?.dueDateMillis },
+                                // Likewise keep an active snooze; a new due date replaces it.
+                                snoozedUntilMillis = editingToDo?.snoozedUntilMillis
+                                    ?.takeIf { dueDateMillis == editingToDo?.dueDateMillis },
                                 notificationEnabled = notificationEnabled,
                                 isCompleted = editingToDo?.isCompleted ?: false,
                                 completedAtMillis = editingToDo?.completedAtMillis,

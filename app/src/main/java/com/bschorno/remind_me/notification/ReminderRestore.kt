@@ -19,7 +19,8 @@ fun planReminderRestore(items: List<ToDoItem>, nowMillis: Long): ReminderRestore
     val eligible = items.filter {
         it.notificationEnabled && !it.isCompleted && it.dueDateMillis != null
     }
-    val (future, past) = eligible.partition { it.dueDateMillis!! > nowMillis }
+    // reminderAtMillis: a task snoozed into the future is still pending, even though overdue.
+    val (future, past) = eligible.partition { it.reminderAtMillis!! > nowMillis }
     return ReminderRestorePlan(
         toSchedule = future,
         overdue = past.sortedBy { it.dueDateMillis }

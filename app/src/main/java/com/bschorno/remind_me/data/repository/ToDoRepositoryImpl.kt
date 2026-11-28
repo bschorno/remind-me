@@ -85,6 +85,7 @@ class ToDoRepositoryImpl(
             currentItem.copy(
                 dueDateMillis = nextDueDate,
                 recurrenceAnchorMillis = anchor,
+                snoozedUntilMillis = null,
                 isCompleted = false,
                 completedAtMillis = now
             )
@@ -92,7 +93,8 @@ class ToDoRepositoryImpl(
             // Non-recurring task: mark completed
             currentItem.copy(
                 isCompleted = true,
-                completedAtMillis = now
+                completedAtMillis = now,
+                snoozedUntilMillis = null
             )
         }
 
@@ -106,6 +108,20 @@ class ToDoRepositoryImpl(
         }
 
         updatedItem
+    }
+
+    override suspend fun snoozeToDo(id: Long, untilMillis: Long): ToDoItem? = alarmLock.withLock {
+        val currentItem = toDoDao.getToDoByIdDirect(id)?.toDomainModel() ?: return@withLock null
+        // Completed meanwhile (e.g. in the app): nothing to remind about any more.
+        if (currentItem.isCompleted) return@withLock null
+
+        val snoozed = currentItem.copy(snoozedUntilMillis = untilMillis)
+        toDoDao.updateToDo(ToDoEntity.fromDomainModel(snoozed))
+        NotificationHelper.cancelNotification(context, id)
+        // Persisted rather than only armed, so it survives edits, reboots and force-stops,
+        // which all rebuild alarms from the database.
+        AlarmScheduler.scheduleAlarm(context, snoozed)
+        snoozed
     }
 
     // Takes no lock itself: it delegates to updateToDo/completeToDo, which do.

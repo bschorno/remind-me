@@ -13,6 +13,8 @@ interface ToDoRepository {
     suspend fun deleteToDoById(id: Long)
     suspend fun completeToDo(id: Long): ToDoItem?
     suspend fun toggleToDoCompletion(id: Long): ToDoItem?
+    /** Re-notify at [untilMillis] without moving the due date. No-op for completed items. */
+    suspend fun snoozeToDo(id: Long, untilMillis: Long): ToDoItem?
     /**
      * Re-registers alarms for all pending future reminders.
      * @param notifyOverdue also post notifications for reminders whose due time already

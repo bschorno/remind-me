@@ -63,6 +63,8 @@ class MigrationTest {
             assertEquals(1767225600000, item.dueDateMillis)
             // Added in v2; pre-existing rows have no anchor and fall back to their due date.
             assertNull(item.recurrenceAnchorMillis)
+            // Added in v3; pre-existing rows are not snoozed.
+            assertNull(item.snoozedUntilMillis)
         } finally {
             db.close()
         }

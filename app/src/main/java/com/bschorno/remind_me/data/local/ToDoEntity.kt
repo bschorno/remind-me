@@ -22,7 +22,8 @@ data class ToDoEntity(
     val isCompleted: Boolean,
     val completedAtMillis: Long?,
     val createdAtMillis: Long,
-    val notificationEnabled: Boolean
+    val notificationEnabled: Boolean,
+    val snoozedUntilMillis: Long? = null
 ) {
     fun toDomainModel(): ToDoItem {
         return ToDoItem(
@@ -42,7 +43,8 @@ data class ToDoEntity(
             isCompleted = isCompleted,
             completedAtMillis = completedAtMillis,
             createdAtMillis = createdAtMillis,
-            notificationEnabled = notificationEnabled
+            notificationEnabled = notificationEnabled,
+            snoozedUntilMillis = snoozedUntilMillis
         )
     }
 
@@ -61,7 +63,8 @@ data class ToDoEntity(
                 isCompleted = item.isCompleted,
                 completedAtMillis = item.completedAtMillis,
                 createdAtMillis = item.createdAtMillis,
-                notificationEnabled = item.notificationEnabled
+                notificationEnabled = item.notificationEnabled,
+                snoozedUntilMillis = item.snoozedUntilMillis
             )
         }
     }

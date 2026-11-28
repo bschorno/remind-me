@@ -13,7 +13,8 @@ object AlarmScheduler {
     const val ACTION_SHOW_REMINDER = "com.bschorno.remind_me.ACTION_SHOW_REMINDER"
 
     fun scheduleAlarm(context: Context, item: ToDoItem) {
-        val dueDateMillis = item.dueDateMillis ?: return
+        // The snooze time when snoozed past the due date, otherwise the due date.
+        val dueDateMillis = item.reminderAtMillis ?: return
         if (dueDateMillis <= System.currentTimeMillis() || !item.notificationEnabled || item.isCompleted) {
             cancelAlarm(context, item.id)
             return

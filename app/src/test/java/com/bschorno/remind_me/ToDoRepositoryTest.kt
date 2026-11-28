@@ -163,6 +163,50 @@ class ToDoRepositoryTest {
     }
 
     @Test
+    fun testSnoozeKeepsDueDateAndCompletionClearsIt() = runTest {
+        val due = System.currentTimeMillis() - 60_000 // overdue: its reminder just fired
+        val id = repository.insertToDo(
+            ToDoItem(title = "Call mom", dueDateMillis = due, recurrenceInterval = RecurrenceInterval.NONE)
+        )
+        val until = System.currentTimeMillis() + 15 * 60_000
+
+        val snoozed = repository.snoozeToDo(id, until)!!
+        assertEquals(due, snoozed.dueDateMillis)
+        assertEquals(until, snoozed.reminderAtMillis)
+        assertEquals(until, repository.getToDoByIdDirect(id)?.snoozedUntilMillis)
+
+        val completed = repository.completeToDo(id)!!
+        assertTrue(completed.isCompleted)
+        assertNull(completed.snoozedUntilMillis)
+    }
+
+    @Test
+    fun testSnoozingCompletedToDoIsIgnored() = runTest {
+        val id = repository.insertToDo(ToDoItem(title = "Done already", dueDateMillis = 1L))
+        repository.completeToDo(id)
+
+        assertNull(repository.snoozeToDo(id, System.currentTimeMillis() + 60_000))
+        assertNull(repository.getToDoByIdDirect(id)?.snoozedUntilMillis)
+    }
+
+    @Test
+    fun testCompletingSnoozedRecurringToDoClearsSnooze() = runTest {
+        val id = repository.insertToDo(
+            ToDoItem(
+                title = "Daily pills",
+                dueDateMillis = System.currentTimeMillis() - 60_000,
+                recurrenceInterval = RecurrenceInterval.DAILY
+            )
+        )
+        repository.snoozeToDo(id, System.currentTimeMillis() + 60_000)
+
+        val next = repository.completeToDo(id)!!
+        assertFalse(next.isCompleted)
+        assertNull(next.snoozedUntilMillis)
+        assertEquals(next.dueDateMillis, next.reminderAtMillis)
+    }
+
+    @Test
     fun testToggleToDoCompletion() = runTest {
         val item = ToDoItem(
             title = "Toggle test",
