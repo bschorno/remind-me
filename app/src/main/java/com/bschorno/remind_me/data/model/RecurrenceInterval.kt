@@ -1,13 +1,16 @@
 package com.bschorno.remind_me.data.model
 
+import androidx.annotation.StringRes
+import com.bschorno.remind_me.R
+
 import java.util.Calendar
 
-enum class RecurrenceInterval(val displayName: String) {
-    NONE("No Recurrence"),
-    DAILY("Daily"),
-    WEEKLY("Weekly"),
-    MONTHLY("Monthly"),
-    YEARLY("Yearly");
+enum class RecurrenceInterval(@StringRes val labelRes: Int) {
+    NONE(R.string.recurrence_none),
+    DAILY(R.string.recurrence_daily),
+    WEEKLY(R.string.recurrence_weekly),
+    MONTHLY(R.string.recurrence_monthly),
+    YEARLY(R.string.recurrence_yearly);
 
     /**
      * The first occurrence after both [fromTimeMillis] (the current due date) and [nowMillis].

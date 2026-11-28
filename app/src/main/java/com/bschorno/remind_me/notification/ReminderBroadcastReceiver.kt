@@ -3,6 +3,7 @@ package com.bschorno.remind_me.notification
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.bschorno.remind_me.R
 import com.bschorno.remind_me.RemindMeApplication
 import com.bschorno.remind_me.data.repository.ToDoRepository
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +18,7 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
 
         when (action) {
             AlarmScheduler.ACTION_SHOW_REMINDER -> {
-                val title = intent.getStringExtra(NotificationHelper.EXTRA_TODO_TITLE) ?: "Task Reminder"
+                val title = intent.getStringExtra(NotificationHelper.EXTRA_TODO_TITLE) ?: context.getString(R.string.notification_fallback_title)
                 val desc = intent.getStringExtra(NotificationHelper.EXTRA_TODO_DESC) ?: ""
                 NotificationHelper.showNotification(context, todoId, title, desc)
             }

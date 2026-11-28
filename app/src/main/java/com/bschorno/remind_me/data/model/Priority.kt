@@ -1,9 +1,12 @@
 package com.bschorno.remind_me.data.model
 
-enum class Priority(val level: Int, val label: String) {
-    LOW(1, "Low"),
-    MEDIUM(2, "Medium"),
-    HIGH(3, "High");
+import androidx.annotation.StringRes
+import com.bschorno.remind_me.R
+
+enum class Priority(val level: Int, @StringRes val labelRes: Int) {
+    LOW(1, R.string.priority_low),
+    MEDIUM(2, R.string.priority_medium),
+    HIGH(3, R.string.priority_high);
 
     companion object {
         fun fromName(name: String?): Priority {

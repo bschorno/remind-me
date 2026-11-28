@@ -47,6 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.bschorno.remind_me.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -82,7 +85,7 @@ fun ToDoListPane(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
-                    contentDescription = "Create Task",
+                    contentDescription = stringResource(R.string.list_create_task),
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -101,13 +104,13 @@ fun ToDoListPane(
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Text(
-                    text = "Remind Me",
+                    text = stringResource(R.string.list_title),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "${uiState.filteredToDos.count { !it.isCompleted }} pending tasks",
+                    text = uiState.filteredToDos.count { !it.isCompleted }.let { pluralStringResource(R.plurals.list_pending_count, it, it) },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -126,11 +129,11 @@ fun ToDoListPane(
                 OutlinedTextField(
                     value = uiState.searchQuery,
                     onValueChange = onSearchQueryChange,
-                    placeholder = { Text("Search tasks...") },
+                    placeholder = { Text(stringResource(R.string.list_search_placeholder)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = "Search"
+                            contentDescription = stringResource(R.string.list_search)
                         )
                     },
                     trailingIcon = {
@@ -138,7 +141,7 @@ fun ToDoListPane(
                             IconButton(onClick = { onSearchQueryChange("") }) {
                                 Icon(
                                     imageVector = Icons.Rounded.Clear,
-                                    contentDescription = "Clear Search"
+                                    contentDescription = stringResource(R.string.list_clear_search)
                                 )
                             }
                         }
@@ -160,7 +163,7 @@ fun ToDoListPane(
                         onClick = { onFilterStatusChange(status) },
                         text = {
                             Text(
-                                text = status.label,
+                                text = stringResource(status.labelRes),
                                 fontWeight = if (uiState.filterStatus == status) FontWeight.Bold else FontWeight.Normal
                             )
                         }
@@ -187,7 +190,7 @@ fun ToDoListPane(
                     FilterChip(
                         selected = uiState.selectedCategory == null,
                         onClick = { onCategoryChange(null) },
-                        label = { Text("All Categories") }
+                        label = { Text(stringResource(R.string.list_all_categories)) }
                     )
                     uiState.categories.forEach { category ->
                         FilterChip(
@@ -208,12 +211,12 @@ fun ToDoListPane(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.FilterList,
-                            contentDescription = "Sort Options",
+                            contentDescription = stringResource(R.string.list_sort_options),
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = uiState.sortOrder.label,
+                            text = stringResource(uiState.sortOrder.labelRes),
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -224,7 +227,7 @@ fun ToDoListPane(
                     ) {
                         ToDoSortOrder.entries.forEach { order ->
                             DropdownMenuItem(
-                                text = { Text(order.label) },
+                                text = { Text(stringResource(order.labelRes)) },
                                 onClick = {
                                     onSortOrderChange(order)
                                     showSortMenu = false
@@ -256,7 +259,7 @@ fun ToDoListPane(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = if (uiState.toDos.isEmpty()) "No tasks yet!" else "No matching tasks found",
+                            text = stringResource(if (uiState.toDos.isEmpty()) R.string.list_empty_title else R.string.list_no_match_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -264,9 +267,9 @@ fun ToDoListPane(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = if (uiState.toDos.isEmpty())
-                                "Tap the + button below to create your first task and stay organized."
+                                stringResource(R.string.list_empty_body)
                             else
-                                "Try adjusting your search query, category, or status filters.",
+                                stringResource(R.string.list_no_match_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center

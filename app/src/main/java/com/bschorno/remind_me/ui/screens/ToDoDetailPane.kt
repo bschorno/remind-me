@@ -56,6 +56,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.bschorno.remind_me.R
+import com.bschorno.remind_me.ui.formatDateTime
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,9 +66,6 @@ import com.bschorno.remind_me.data.model.Priority
 import com.bschorno.remind_me.data.model.RecurrenceInterval
 import com.bschorno.remind_me.data.model.ToDoItem
 import com.bschorno.remind_me.ui.components.ToDoIconImage
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -100,14 +100,14 @@ fun ToDoDetailPane(
                 )
                 Spacer(modifier = Modifier.height(20.dp))
                 Text(
-                    text = "Select a task",
+                    text = stringResource(R.string.detail_empty_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Choose a task from the list on the left to view details, edit, or manage schedules.",
+                    text = stringResource(R.string.detail_empty_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -131,7 +131,7 @@ fun ToDoDetailPane(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Task Details",
+                        text = stringResource(R.string.detail_title),
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -140,29 +140,35 @@ fun ToDoDetailPane(
                         IconButton(onClick = onBack) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back"
+                                contentDescription = stringResource(R.string.action_back)
                             )
                         }
                     }
                 },
                 actions = {
-                    // Share Task
+                    // Share Task. Strings are resolved during composition (not in onClick) so
+                    // they follow configuration changes such as a language switch.
+                    val shareChooserTitle = stringResource(R.string.detail_share)
+                    val shareSubject = stringResource(R.string.detail_share_subject, item.title)
+                    val shareDue = item.dueDateMillis?.let {
+                        stringResource(
+                            R.string.detail_share_due,
+                            formatDateTime(R.string.date_time_pattern_medium, it)
+                        )
+                    } ?: ""
                     IconButton(
                         onClick = {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                val dateStr = item.dueDateMillis?.let {
-                                    " (Due: ${SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault()).format(Date(it))})"
-                                } ?: ""
-                                putExtra(Intent.EXTRA_SUBJECT, "Task: ${item.title}")
-                                putExtra(Intent.EXTRA_TEXT, "${item.title}$dateStr\n\n${item.description}")
+                                putExtra(Intent.EXTRA_SUBJECT, shareSubject)
+                                putExtra(Intent.EXTRA_TEXT, "${item.title}$shareDue\n\n${item.description}")
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share Task"))
+                            context.startActivity(Intent.createChooser(shareIntent, shareChooserTitle))
                         }
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Share,
-                            contentDescription = "Share Task"
+                            contentDescription = stringResource(R.string.detail_share)
                         )
                     }
 
@@ -170,7 +176,7 @@ fun ToDoDetailPane(
                     IconButton(onClick = { onEdit(item) }) {
                         Icon(
                             imageVector = Icons.Rounded.Edit,
-                            contentDescription = "Edit Task"
+                            contentDescription = stringResource(R.string.detail_edit)
                         )
                     }
 
@@ -178,7 +184,7 @@ fun ToDoDetailPane(
                     IconButton(onClick = { showDeleteConfirmDialog = true }) {
                         Icon(
                             imageVector = Icons.Rounded.Delete,
-                            contentDescription = "Delete Task",
+                            contentDescription = stringResource(R.string.detail_delete),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -223,7 +229,7 @@ fun ToDoDetailPane(
                         ) {
                             ToDoIconImage(
                                 icon = item.icon,
-                                contentDescription = item.icon.label,
+                                contentDescription = stringResource(item.icon.labelRes),
                                 modifier = Modifier.size(32.dp)
                             )
                         }
@@ -260,7 +266,7 @@ fun ToDoDetailPane(
                                     shape = RoundedCornerShape(8.dp)
                                 ) {
                                     Text(
-                                        text = "${item.priority.label} Priority",
+                                        text = stringResource(R.string.priority_label, stringResource(item.priority.labelRes)),
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = priorityColor,
@@ -296,9 +302,9 @@ fun ToDoDetailPane(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = when {
-                        item.isCompleted -> "Completed (Tap to reopen)"
-                        item.recurrenceInterval != RecurrenceInterval.NONE -> "Complete & Reset Recurrence"
-                        else -> "Mark Complete"
+                        item.isCompleted -> stringResource(R.string.detail_reopen)
+                        item.recurrenceInterval != RecurrenceInterval.NONE -> stringResource(R.string.detail_complete_recurring)
+                        else -> stringResource(R.string.detail_mark_complete)
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
@@ -308,7 +314,7 @@ fun ToDoDetailPane(
             if (!item.isCompleted && item.recurrenceInterval != RecurrenceInterval.NONE) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "This is a recurring task (${item.recurrenceInterval.displayName}). Completing it will reset the due date to the next occurrence.",
+                    text = stringResource(R.string.detail_recurring_hint, stringResource(item.recurrenceInterval.labelRes)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                     textAlign = TextAlign.Center,
@@ -320,7 +326,7 @@ fun ToDoDetailPane(
 
             // Due Date & Recurrence Section
             Text(
-                text = "Schedule & Reminders",
+                text = stringResource(R.string.detail_schedule_header),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -349,13 +355,13 @@ fun ToDoDetailPane(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Due Date",
+                                text = stringResource(R.string.detail_due_date),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             val dateStr = item.dueDateMillis?.let {
-                                SimpleDateFormat("EEEE, MMMM d, yyyy 'at' h:mm a", Locale.getDefault()).format(Date(it))
-                            } ?: "No due date set"
+                                formatDateTime(R.string.date_time_pattern_full, it)
+                            } ?: stringResource(R.string.no_due_date_set)
                             Text(
                                 text = dateStr,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -377,12 +383,12 @@ fun ToDoDetailPane(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Recurrence",
+                                text = stringResource(R.string.detail_recurrence),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = item.recurrenceInterval.displayName,
+                                text = stringResource(item.recurrenceInterval.labelRes),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -402,12 +408,12 @@ fun ToDoDetailPane(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Notification",
+                                text = stringResource(R.string.detail_notification),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = if (item.notificationEnabled) "Enabled" else "Disabled",
+                                text = stringResource(if (item.notificationEnabled) R.string.detail_notification_enabled else R.string.detail_notification_disabled),
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -421,7 +427,7 @@ fun ToDoDetailPane(
 
             // Description Section
             Text(
-                text = "Description",
+                text = stringResource(R.string.detail_description),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -441,7 +447,7 @@ fun ToDoDetailPane(
                         .padding(16.dp)
                 ) {
                     Text(
-                        text = if (item.description.isNotBlank()) item.description else "No description provided.",
+                        text = item.description.ifBlank { stringResource(R.string.detail_no_description) },
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (item.description.isNotBlank()) MaterialTheme.colorScheme.onSurface
                         else MaterialTheme.colorScheme.onSurfaceVariant
@@ -452,21 +458,17 @@ fun ToDoDetailPane(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Metadata / Timestamps
-            val createdStr = remember(item.createdAtMillis) {
-                SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault()).format(Date(item.createdAtMillis))
-            }
+            val createdStr = formatDateTime(R.string.date_time_pattern_medium, item.createdAtMillis)
             Text(
-                text = "Created: $createdStr",
+                text = stringResource(R.string.detail_created, createdStr),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             if (item.completedAtMillis != null) {
-                val completedStr = remember(item.completedAtMillis) {
-                    SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault()).format(Date(item.completedAtMillis))
-                }
+                val completedStr = formatDateTime(R.string.date_time_pattern_medium, item.completedAtMillis)
                 Text(
-                    text = "Completed: $completedStr",
+                    text = stringResource(R.string.detail_completed, completedStr),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -490,7 +492,7 @@ fun ToDoDetailPane(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Edit Task")
+                    Text(stringResource(R.string.detail_edit))
                 }
 
                 OutlinedButton(
@@ -507,7 +509,7 @@ fun ToDoDetailPane(
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Delete Task")
+                    Text(stringResource(R.string.detail_delete))
                 }
             }
         }
@@ -517,8 +519,8 @@ fun ToDoDetailPane(
     if (showDeleteConfirmDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirmDialog = false },
-            title = { Text("Delete Task") },
-            text = { Text("Are you sure you want to delete '${item.title}'? This action cannot be undone.") },
+            title = { Text(stringResource(R.string.detail_delete)) },
+            text = { Text(stringResource(R.string.detail_delete_confirm, item.title)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -529,12 +531,12 @@ fun ToDoDetailPane(
                         containerColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.action_delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirmDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )

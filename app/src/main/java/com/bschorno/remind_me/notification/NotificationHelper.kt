@@ -15,7 +15,6 @@ import com.bschorno.remind_me.R
 
 object NotificationHelper {
     const val CHANNEL_ID = "remind_me_channel"
-    const val CHANNEL_NAME = "To-Do Reminders"
     const val EXTRA_TODO_ID = "extra_todo_id"
     const val EXTRA_TODO_TITLE = "extra_todo_title"
     const val EXTRA_TODO_DESC = "extra_todo_desc"
@@ -26,8 +25,8 @@ object NotificationHelper {
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
-                description = "Notifications for due tasks and reminders"
+            val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.notification_channel_name), importance).apply {
+                description = context.getString(R.string.notification_channel_description)
                 enableVibration(true)
             }
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
@@ -94,8 +93,8 @@ object NotificationHelper {
             .setContentText(
                 when {
                     description.isNotBlank() -> description
-                    isOverdue -> "Overdue"
-                    else -> "Task due now"
+                    isOverdue -> context.getString(R.string.notification_overdue)
+                    else -> context.getString(R.string.notification_due_now)
                 }
             )
             .setStyle(NotificationCompat.BigTextStyle().bigText(if (description.isNotBlank()) description else title))
@@ -104,12 +103,12 @@ object NotificationHelper {
             .setContentIntent(openAppPendingIntent)
             .addAction(
                 R.drawable.ic_notification_check,
-                "Mark Complete",
+                context.getString(R.string.notification_action_complete),
                 completePendingIntent
             )
             .addAction(
                 R.drawable.ic_notification_snooze,
-                "Snooze ${SNOOZE_DURATION_MILLIS / 60_000} min",
+                context.getString(R.string.notification_action_snooze, (SNOOZE_DURATION_MILLIS / 60_000).toInt()),
                 snoozePendingIntent
             )
             .build()

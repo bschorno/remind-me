@@ -6,6 +6,7 @@ import com.bschorno.remind_me.data.model.ToDoItem
 import com.bschorno.remind_me.data.repository.ToDoRepositoryImpl
 import com.bschorno.remind_me.ui.viewmodel.ToDoFilterStatus
 import com.bschorno.remind_me.ui.viewmodel.ToDoViewModel
+import com.bschorno.remind_me.ui.viewmodel.UserMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -141,7 +142,7 @@ class ToDoViewModelTest {
         assertFalse(updatedItem.isCompleted)
         assertTrue(updatedItem.dueDateMillis!! > now)
         assertNotNull(updatedState.userMessage)
-        assertTrue(updatedState.userMessage!!.contains("Rescheduled"))
+        assertEquals(UserMessage.TaskRescheduled(updatedItem.dueDateMillis), updatedState.userMessage)
 
         collectJob.cancel()
     }

@@ -19,6 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.bschorno.remind_me.R
 import androidx.compose.ui.unit.dp
 import java.util.Calendar
 import java.util.TimeZone
@@ -51,12 +53,12 @@ fun TaskDatePickerDialog(
                     onDismiss()
                 }
             ) {
-                Text("Confirm Date")
+                Text(stringResource(R.string.picker_confirm_date))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     ) {
@@ -87,16 +89,16 @@ fun TaskTimePickerDialog(
                     onDismiss()
                 }
             ) {
-                Text("Confirm Time")
+                Text(stringResource(R.string.picker_confirm_time))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         },
         title = {
-            Text(text = "Select Due Time")
+            Text(text = stringResource(R.string.picker_select_time))
         },
         text = {
             Column(

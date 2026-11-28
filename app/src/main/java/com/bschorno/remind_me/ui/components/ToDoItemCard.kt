@@ -30,6 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.bschorno.remind_me.R
+import com.bschorno.remind_me.ui.formatDateTime
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -39,9 +42,6 @@ import androidx.compose.ui.unit.dp
 import com.bschorno.remind_me.data.model.Priority
 import com.bschorno.remind_me.data.model.RecurrenceInterval
 import com.bschorno.remind_me.data.model.ToDoItem
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -127,7 +127,7 @@ fun ToDoItemCard(
                     ) {
                         ToDoIconImage(
                             icon = item.icon,
-                            contentDescription = item.icon.label,
+                            contentDescription = stringResource(item.icon.labelRes),
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -173,7 +173,7 @@ fun ToDoItemCard(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = "${item.priority.label} Priority",
+                            text = stringResource(R.string.priority_label, stringResource(item.priority.labelRes)),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = priorityColor,
@@ -183,8 +183,7 @@ fun ToDoItemCard(
 
                     // Due Date
                     if (item.dueDateMillis != null) {
-                        val dateFormatted = SimpleDateFormat("E, MMM d 'at' h:mm a", Locale.getDefault())
-                            .format(Date(item.dueDateMillis))
+                        val dateFormatted = formatDateTime(R.string.date_time_pattern_short, item.dueDateMillis)
                         val dueColor = if (isOverdue) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -205,7 +204,7 @@ fun ToDoItemCard(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = if (isOverdue) "Overdue: $dateFormatted" else dateFormatted,
+                                    text = if (isOverdue) stringResource(R.string.card_overdue, dateFormatted) else dateFormatted,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (isOverdue) FontWeight.Bold else FontWeight.Normal,
                                     color = if (isOverdue) MaterialTheme.colorScheme.onErrorContainer else dueColor
@@ -232,7 +231,7 @@ fun ToDoItemCard(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = item.recurrenceInterval.displayName,
+                                    text = stringResource(item.recurrenceInterval.labelRes),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onTertiaryContainer

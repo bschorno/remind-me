@@ -1,8 +1,10 @@
 package com.bschorno.remind_me.ui.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.bschorno.remind_me.R
 import com.bschorno.remind_me.data.model.RecurrenceInterval
 import com.bschorno.remind_me.data.model.ToDoItem
 import com.bschorno.remind_me.data.repository.ToDoRepository
@@ -12,21 +14,33 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 
-enum class ToDoFilterStatus(val label: String) {
-    ALL("All"),
-    PENDING("Pending"),
-    COMPLETED("Completed")
+enum class ToDoFilterStatus(@StringRes val labelRes: Int) {
+    ALL(R.string.filter_all),
+    PENDING(R.string.filter_pending),
+    COMPLETED(R.string.filter_completed)
 }
 
-enum class ToDoSortOrder(val label: String) {
-    DUE_DATE("Due Date"),
-    PRIORITY("Priority"),
-    TITLE("Title"),
-    CREATED_AT("Created Date")
+enum class ToDoSortOrder(@StringRes val labelRes: Int) {
+    DUE_DATE(R.string.sort_due_date),
+    PRIORITY(R.string.sort_priority),
+    TITLE(R.string.sort_title),
+    CREATED_AT(R.string.sort_created_at)
+}
+
+/**
+ * Snackbar messages, as typed values: the ViewModel has no Context, so the UI resolves them
+ * to localized text (see MainAdaptiveContent).
+ */
+sealed interface UserMessage {
+    data object TaskCreated : UserMessage
+    data object TaskUpdated : UserMessage
+    /** A recurring task was completed and moved to [nextDueMillis] (null if it has none). */
+    data class TaskRescheduled(val nextDueMillis: Long?) : UserMessage
+    data object TaskCompleted : UserMessage
+    data object TaskMarkedActive : UserMessage
+    data object TaskDeleted : UserMessage
 }
 
 data class FilterState(
@@ -39,7 +53,7 @@ data class FilterState(
 data class DialogState(
     val isAddEditOpen: Boolean = false,
     val editingToDo: ToDoItem? = null,
-    val userMessage: String? = null
+    val userMessage: UserMessage? = null
 )
 
 data class ToDoUiState(
@@ -54,7 +68,7 @@ data class ToDoUiState(
     val categories: List<String> = emptyList(),
     val isAddEditOpen: Boolean = false,
     val editingToDo: ToDoItem? = null,
-    val userMessage: String? = null
+    val userMessage: UserMessage? = null
 )
 
 class ToDoViewModel(
@@ -68,7 +82,7 @@ class ToDoViewModel(
     private val _sortOrder = MutableStateFlow(ToDoSortOrder.DUE_DATE)
     private val _isAddEditOpen = MutableStateFlow(false)
     private val _editingToDo = MutableStateFlow<ToDoItem?>(null)
-    private val _userMessage = MutableStateFlow<String?>(null)
+    private val _userMessage = MutableStateFlow<UserMessage?>(null)
 
     private val _filterState = combine(
         _searchQuery,
@@ -210,10 +224,10 @@ class ToDoViewModel(
             if (item.id == 0L) {
                 val newId = repository.insertToDo(item)
                 _selectedToDoId.value = newId
-                _userMessage.value = "Task created"
+                _userMessage.value = UserMessage.TaskCreated
             } else {
                 repository.updateToDo(item)
-                _userMessage.value = "Task updated"
+                _userMessage.value = UserMessage.TaskUpdated
             }
             closeAddEdit()
         }
@@ -224,13 +238,11 @@ class ToDoViewModel(
             val updated = repository.toggleToDoCompletion(item.id)
             if (updated != null) {
                 if (item.recurrenceInterval != RecurrenceInterval.NONE && !item.isCompleted) {
-                    val dateFormat = SimpleDateFormat("MMM d, yyyy 'at' h:mm a", Locale.getDefault())
-                    val nextDateStr = updated.dueDateMillis?.let { dateFormat.format(Date(it)) } ?: "next cycle"
-                    _userMessage.value = "Task completed! Rescheduled for $nextDateStr"
+                    _userMessage.value = UserMessage.TaskRescheduled(updated.dueDateMillis)
                 } else if (updated.isCompleted) {
-                    _userMessage.value = "Task marked completed"
+                    _userMessage.value = UserMessage.TaskCompleted
                 } else {
-                    _userMessage.value = "Task marked active"
+                    _userMessage.value = UserMessage.TaskMarkedActive
                 }
             }
         }
@@ -242,7 +254,7 @@ class ToDoViewModel(
             if (_selectedToDoId.value == id) {
                 _selectedToDoId.value = null
             }
-            _userMessage.value = "Task deleted"
+            _userMessage.value = UserMessage.TaskDeleted
         }
     }
 

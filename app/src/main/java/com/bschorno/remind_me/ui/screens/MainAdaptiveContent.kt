@@ -20,7 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bschorno.remind_me.ui.toText
 import com.bschorno.remind_me.ui.components.AddEditToDoDialog
 import com.bschorno.remind_me.ui.viewmodel.ToDoViewModel
 import kotlinx.coroutines.launch
@@ -34,13 +36,14 @@ fun MainAdaptiveContent(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     val navigator = rememberListDetailPaneScaffoldNavigator<Long>()
 
     // Show user message in snackbar if set
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let { msg ->
-            snackbarHostState.showSnackbar(msg)
+            snackbarHostState.showSnackbar(msg.toText(context))
             viewModel.clearUserMessage()
         }
     }

@@ -53,6 +53,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.bschorno.remind_me.R
+import com.bschorno.remind_me.ui.formatDateTime
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -67,10 +70,7 @@ import com.bschorno.remind_me.data.model.ToDoItem
 import com.bschorno.remind_me.ui.components.ExactAlarmPermissionDialog
 import com.bschorno.remind_me.ui.components.hasExactAlarmPermission
 import com.bschorno.remind_me.ui.components.hasNotificationPermission
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -82,7 +82,9 @@ fun AddEditToDoDialog(
 ) {
     var title by remember { mutableStateOf(editingToDo?.title ?: "") }
     var description by remember { mutableStateOf(editingToDo?.description ?: "") }
-    var category by remember { mutableStateOf(editingToDo?.category ?: "General") }
+    // Categories are stored as the text the user sees, so these are only suggestions.
+    val generalCategory = stringResource(R.string.category_general)
+    var category by remember { mutableStateOf(editingToDo?.category ?: generalCategory) }
     var priority by remember { mutableStateOf(editingToDo?.priority ?: Priority.MEDIUM) }
     var icon by remember { mutableStateOf(editingToDo?.icon ?: ToDoIcon.CHECK) }
     var recurrenceInterval by remember { mutableStateOf(editingToDo?.recurrenceInterval ?: RecurrenceInterval.NONE) }
@@ -102,8 +104,15 @@ fun AddEditToDoDialog(
         contract = ActivityResultContracts.RequestPermission()
     ) { _ -> }
 
-    val defaultCategories = remember(existingCategories) {
-        (listOf("General", "Work", "Personal", "Shopping", "Health") + existingCategories)
+    val suggestedCategories = listOf(
+        generalCategory,
+        stringResource(R.string.category_work),
+        stringResource(R.string.category_personal),
+        stringResource(R.string.category_shopping),
+        stringResource(R.string.category_health)
+    )
+    val defaultCategories = remember(existingCategories, suggestedCategories) {
+        (suggestedCategories + existingCategories)
             .distinct()
             .take(6)
     }
@@ -127,7 +136,7 @@ fun AddEditToDoDialog(
             ) {
                 // Header
                 Text(
-                    text = if (editingToDo == null) "Create New Task" else "Edit Task",
+                    text = stringResource(if (editingToDo == null) R.string.edit_title_new else R.string.edit_title_edit),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold
@@ -142,10 +151,10 @@ fun AddEditToDoDialog(
                         title = it
                         if (it.isNotBlank()) titleError = false
                     },
-                    label = { Text("Task Title *") },
+                    label = { Text(stringResource(R.string.edit_task_title)) },
                     isError = titleError,
                     supportingText = if (titleError) {
-                        { Text("Title cannot be empty") }
+                        { Text(stringResource(R.string.edit_title_error)) }
                     } else null,
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
@@ -158,7 +167,7 @@ fun AddEditToDoDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description (Optional)") },
+                    label = { Text(stringResource(R.string.edit_description)) },
                     minLines = 2,
                     maxLines = 4,
                     shape = RoundedCornerShape(12.dp),
@@ -169,7 +178,7 @@ fun AddEditToDoDialog(
 
                 // Priority Selection
                 Text(
-                    text = "Priority",
+                    text = stringResource(R.string.edit_priority),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -188,7 +197,7 @@ fun AddEditToDoDialog(
                         FilterChip(
                             selected = selected,
                             onClick = { priority = p },
-                            label = { Text(p.label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
+                            label = { Text(stringResource(p.labelRes), fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = color.copy(alpha = 0.2f),
                                 selectedLabelColor = color
@@ -203,7 +212,7 @@ fun AddEditToDoDialog(
 
                 // Category Selection
                 Text(
-                    text = "Category",
+                    text = stringResource(R.string.edit_category),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -211,7 +220,7 @@ fun AddEditToDoDialog(
                 OutlinedTextField(
                     value = category,
                     onValueChange = { category = it },
-                    label = { Text("Category Name") },
+                    label = { Text(stringResource(R.string.edit_category_name)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -236,7 +245,7 @@ fun AddEditToDoDialog(
 
                 // Icon Selector
                 Text(
-                    text = "Icon",
+                    text = stringResource(R.string.edit_icon),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -266,7 +275,7 @@ fun AddEditToDoDialog(
                         ) {
                             ToDoIconImage(
                                 icon = iconItem,
-                                contentDescription = iconItem.label,
+                                contentDescription = stringResource(iconItem.labelRes),
                                 modifier = Modifier
                                     .size(24.dp)
                                     .then(
@@ -282,7 +291,7 @@ fun AddEditToDoDialog(
 
                 // Due Date & Time Card
                 Text(
-                    text = "Due Date & Time",
+                    text = stringResource(R.string.edit_due_date_time),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -313,8 +322,8 @@ fun AddEditToDoDialog(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 val dateStr = dueDateMillis?.let {
-                                    SimpleDateFormat("E, MMM d, yyyy 'at' h:mm a", Locale.getDefault()).format(Date(it))
-                                } ?: "No due date set"
+                                    formatDateTime(R.string.date_time_pattern_weekday, it)
+                                } ?: stringResource(R.string.no_due_date_set)
                                 Text(
                                     text = dateStr,
                                     style = MaterialTheme.typography.bodyMedium,
@@ -326,7 +335,7 @@ fun AddEditToDoDialog(
                                 )
                                 if (dueDateInPast) {
                                     Text(
-                                        text = "This time has already passed",
+                                        text = stringResource(R.string.edit_due_in_past),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.error
                                     )
@@ -339,7 +348,7 @@ fun AddEditToDoDialog(
                                 IconButton(onClick = { dueDateMillis = null }) {
                                     Icon(
                                         imageVector = Icons.Rounded.Clear,
-                                        contentDescription = "Clear Due Date"
+                                        contentDescription = stringResource(R.string.edit_clear_due_date)
                                     )
                                 }
                             }
@@ -347,7 +356,7 @@ fun AddEditToDoDialog(
                                 onClick = { showDatePicker = true },
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Text(if (dueDateMillis == null) "Set" else "Change")
+                                Text(stringResource(if (dueDateMillis == null) R.string.edit_set_due else R.string.edit_change_due))
                             }
                         }
                     }
@@ -357,7 +366,7 @@ fun AddEditToDoDialog(
 
                 // Recurrence Selector
                 Text(
-                    text = "Repeat",
+                    text = stringResource(R.string.edit_repeat),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -381,7 +390,7 @@ fun AddEditToDoDialog(
                                     )
                                 }
                             } else null,
-                            label = { Text(interval.displayName) }
+                            label = { Text(stringResource(interval.labelRes)) }
                         )
                     }
                 }
@@ -412,12 +421,12 @@ fun AddEditToDoDialog(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "Reminder Notification",
+                                    text = stringResource(R.string.edit_reminder),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "Send notification when task is due",
+                                    text = stringResource(R.string.edit_reminder_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -449,7 +458,7 @@ fun AddEditToDoDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.action_cancel))
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
@@ -467,7 +476,7 @@ fun AddEditToDoDialog(
                                 id = editingToDo?.id ?: 0L,
                                 title = title.trim(),
                                 description = description.trim(),
-                                category = category.trim().ifBlank { "General" },
+                                category = category.trim().ifBlank { generalCategory },
                                 priority = priority,
                                 icon = icon,
                                 recurrenceInterval = recurrenceInterval,
@@ -488,7 +497,7 @@ fun AddEditToDoDialog(
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(if (editingToDo == null) "Create Task" else "Save Changes")
+                        Text(stringResource(if (editingToDo == null) R.string.edit_create else R.string.edit_save))
                     }
                 }
             }

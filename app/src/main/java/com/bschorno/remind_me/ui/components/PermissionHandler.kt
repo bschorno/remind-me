@@ -44,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.bschorno.remind_me.R
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -152,13 +154,13 @@ fun NotificationPermissionBanner(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Notifications Disabled",
+                        text = stringResource(R.string.permission_notifications_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
                     Text(
-                        text = "Allow notifications to receive task reminders on time.",
+                        text = stringResource(R.string.permission_notifications_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
                     )
@@ -174,7 +176,7 @@ fun NotificationPermissionBanner(
                     },
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Enable", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.permission_notifications_enable), style = MaterialTheme.typography.labelMedium)
                 }
 
                 IconButton(
@@ -183,7 +185,7 @@ fun NotificationPermissionBanner(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Dismiss Banner",
+                        contentDescription = stringResource(R.string.action_dismiss_banner),
                         tint = MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
@@ -249,13 +251,13 @@ fun ExactAlarmPermissionBanner(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Exact Alarm Permission",
+                        text = stringResource(R.string.permission_exact_alarm_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Text(
-                        text = "Enable exact alarms in settings so reminders trigger at the precise minute.",
+                        text = stringResource(R.string.permission_exact_alarm_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.9f)
                     )
@@ -267,7 +269,7 @@ fun ExactAlarmPermissionBanner(
                     onClick = { openExactAlarmSettings(context) },
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Fix Settings", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.permission_exact_alarm_fix), style = MaterialTheme.typography.labelMedium)
                 }
 
                 IconButton(
@@ -276,7 +278,7 @@ fun ExactAlarmPermissionBanner(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Dismiss Banner",
+                        contentDescription = stringResource(R.string.action_dismiss_banner),
                         tint = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                 }
@@ -303,14 +305,14 @@ fun ExactAlarmPermissionDialog(
         },
         title = {
             Text(
-                text = "Exact Reminders Permission",
+                text = stringResource(R.string.permission_exact_dialog_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
         },
         text = {
             Text(
-                text = "To deliver task reminders precisely on time, Remind Me requires the 'Alarms & Reminders' permission in Android Settings.\n\nWould you like to open Settings now to enable it?",
+                text = stringResource(R.string.permission_exact_dialog_body),
                 style = MaterialTheme.typography.bodyMedium
             )
         },
@@ -322,12 +324,12 @@ fun ExactAlarmPermissionDialog(
                 },
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Text("Open Settings")
+                Text(stringResource(R.string.permission_open_settings))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Later")
+                Text(stringResource(R.string.permission_later))
             }
         }
     )
