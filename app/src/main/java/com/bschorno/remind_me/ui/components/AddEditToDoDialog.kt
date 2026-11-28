@@ -321,6 +321,16 @@ fun AddEditToDoDialog(
                                     fontWeight = if (dueDateMillis != null) FontWeight.SemiBold else FontWeight.Normal,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
+                                val dueDateInPast = isNewDueDateInPast(
+                                    dueDateMillis, editingToDo?.dueDateMillis, System.currentTimeMillis()
+                                )
+                                if (dueDateInPast) {
+                                    Text(
+                                        text = "This time has already passed",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
 
@@ -446,6 +456,11 @@ fun AddEditToDoDialog(
                         onClick = {
                             if (title.isBlank()) {
                                 titleError = true
+                                return@Button
+                            }
+                            // Re-checked at click time: the picked time may have passed while
+                            // the dialog was open. The inline error above explains why.
+                            if (isNewDueDateInPast(dueDateMillis, editingToDo?.dueDateMillis, System.currentTimeMillis())) {
                                 return@Button
                             }
                             val newItem = ToDoItem(
