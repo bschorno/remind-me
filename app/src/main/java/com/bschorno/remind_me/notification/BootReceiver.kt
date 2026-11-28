@@ -16,7 +16,7 @@ class BootReceiver : BroadcastReceiver() {
             val repository = (context.applicationContext as? RemindMeApplication)?.repository
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    repository?.rescheduleAllNotifications()
+                    repository?.rescheduleAllNotifications(notifyOverdue = true)
                 } finally {
                     pendingResult.finish()
                 }

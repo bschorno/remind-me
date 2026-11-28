@@ -10,11 +10,22 @@ import com.bschorno.remind_me.notification.NotificationHelper
 import com.bschorno.remind_me.notification.planReminderRestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 class ToDoRepositoryImpl(
     private val toDoDao: ToDoDao,
     private val context: Context
 ) : ToDoRepository {
+
+    /**
+     * Serializes "write the DB, then (re)arm or cancel the alarm" sequences.
+     * rescheduleAllNotifications() runs on every process start, possibly concurrently with
+     * a "Mark Complete" tap or an edit; without this, it could re-arm an alarm from a stale
+     * read after the item was just completed or moved. Not reentrant: public methods that
+     * delegate to other public methods (toggleToDoCompletion) must not take it themselves.
+     */
+    private val alarmLock = Mutex()
 
     override fun getToDos(): Flow<List<ToDoItem>> {
         return toDoDao.getAllToDos().map { entities ->
@@ -30,17 +41,17 @@ class ToDoRepositoryImpl(
         return toDoDao.getToDoByIdDirect(id)?.toDomainModel()
     }
 
-    override suspend fun insertToDo(item: ToDoItem): Long {
+    override suspend fun insertToDo(item: ToDoItem): Long = alarmLock.withLock {
         val entity = ToDoEntity.fromDomainModel(item)
         val id = toDoDao.insertToDo(entity)
         val newItem = item.copy(id = id)
         if (newItem.notificationEnabled && newItem.dueDateMillis != null && !newItem.isCompleted) {
             AlarmScheduler.scheduleAlarm(context, newItem)
         }
-        return id
+        id
     }
 
-    override suspend fun updateToDo(item: ToDoItem) {
+    override suspend fun updateToDo(item: ToDoItem) = alarmLock.withLock {
         toDoDao.updateToDo(ToDoEntity.fromDomainModel(item))
         if (item.notificationEnabled && item.dueDateMillis != null && !item.isCompleted) {
             AlarmScheduler.scheduleAlarm(context, item)
@@ -49,20 +60,20 @@ class ToDoRepositoryImpl(
         }
     }
 
-    override suspend fun deleteToDo(item: ToDoItem) {
+    override suspend fun deleteToDo(item: ToDoItem) = alarmLock.withLock {
         AlarmScheduler.cancelAlarm(context, item.id)
         NotificationHelper.cancelNotification(context, item.id)
         toDoDao.deleteToDo(ToDoEntity.fromDomainModel(item))
     }
 
-    override suspend fun deleteToDoById(id: Long) {
+    override suspend fun deleteToDoById(id: Long) = alarmLock.withLock {
         AlarmScheduler.cancelAlarm(context, id)
         NotificationHelper.cancelNotification(context, id)
         toDoDao.deleteToDoById(id)
     }
 
-    override suspend fun completeToDo(id: Long): ToDoItem? {
-        val currentItem = toDoDao.getToDoByIdDirect(id)?.toDomainModel() ?: return null
+    override suspend fun completeToDo(id: Long): ToDoItem? = alarmLock.withLock {
+        val currentItem = toDoDao.getToDoByIdDirect(id)?.toDomainModel() ?: return@withLock null
         val now = System.currentTimeMillis()
 
         val updatedItem = if (currentItem.recurrenceInterval != RecurrenceInterval.NONE) {
@@ -91,9 +102,10 @@ class ToDoRepositoryImpl(
             AlarmScheduler.scheduleAlarm(context, updatedItem)
         }
 
-        return updatedItem
+        updatedItem
     }
 
+    // Takes no lock itself: it delegates to updateToDo/completeToDo, which do.
     override suspend fun toggleToDoCompletion(id: Long): ToDoItem? {
         val currentItem = toDoDao.getToDoByIdDirect(id)?.toDomainModel() ?: return null
         return if (currentItem.isCompleted) {
@@ -108,13 +120,17 @@ class ToDoRepositoryImpl(
         }
     }
 
-    override suspend fun rescheduleAllNotifications() {
+    override suspend fun rescheduleAllNotifications(notifyOverdue: Boolean) = alarmLock.withLock {
         val pending = toDoDao.getPendingToDosWithDueDates().map { it.toDomainModel() }
         val plan = planReminderRestore(pending, System.currentTimeMillis())
 
+        // Re-arming is idempotent (same PendingIntent per item), so this is safe to run
+        // on every process start, not only when alarms were actually lost.
         plan.toSchedule.forEach { item ->
             AlarmScheduler.scheduleAlarm(context, item)
         }
+        if (!notifyOverdue) return@withLock
+
         // These came due while no alarm existed (device off), so they would otherwise
         // never fire. Skip any still on screen (e.g. after an app update) to avoid re-alerting.
         plan.overdue.forEach { item ->
