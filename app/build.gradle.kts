@@ -43,9 +43,12 @@ android {
         release {
             // Unsigned when keystore.properties is missing (e.g. on another machine or CI).
             signingConfig = if (hasReleaseSigning) signingConfigs.getByName("release") else null
+            // Full R8 optimization of all code. Do not restrict it with packageScope: that
+            // partial mode repackaged kotlin.collections.CollectionsKt__IteratorsKt out of its
+            // package without publicizing its package-private superclass, and the release
+            // build crashed at startup (IllegalAccessError in ProcessLifecycleInitializer).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
