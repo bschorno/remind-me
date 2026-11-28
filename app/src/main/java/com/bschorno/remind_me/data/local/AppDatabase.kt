@@ -1,13 +1,22 @@
 package com.bschorno.remind_me.data.local
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 // Schema changes: see Migrations.kt for the steps.
-@Database(entities = [ToDoEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [ToDoEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [
+        // 1 -> 2: nullable todo_items.recurrenceAnchorMillis (null = anchored at due date).
+        AutoMigration(from = 1, to = 2)
+    ]
+)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun toDoDao(): ToDoDao

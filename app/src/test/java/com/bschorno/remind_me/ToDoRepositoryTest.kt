@@ -21,6 +21,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Calendar
 
 class FakeToDoDao : ToDoDao {
     private val items = mutableMapOf<Long, ToDoEntity>()
@@ -135,6 +136,30 @@ class ToDoRepositoryTest {
         val dbItem = repository.getToDoByIdDirect(id)
         assertEquals(completedItem.dueDateMillis, dbItem?.dueDateMillis)
         assertFalse(dbItem!!.isCompleted)
+    }
+
+    @Test
+    fun testCompletingMonthlyFromThe31stKeepsAnchorDay() = runTest {
+        fun local(year: Int, month: Int, day: Int) = Calendar.getInstance().apply {
+            clear()
+            set(year, month, day, 9, 0)
+        }.timeInMillis
+
+        // Far future so "now" never interferes with the series.
+        val id = repository.insertToDo(
+            ToDoItem(
+                title = "Pay rent",
+                dueDateMillis = local(2099, Calendar.JANUARY, 31),
+                recurrenceInterval = RecurrenceInterval.MONTHLY
+            )
+        )
+
+        val feb = repository.completeToDo(id)!!
+        assertEquals(local(2099, Calendar.FEBRUARY, 28), feb.dueDateMillis)
+        assertEquals(local(2099, Calendar.JANUARY, 31), feb.recurrenceAnchorMillis)
+
+        val mar = repository.completeToDo(id)!!
+        assertEquals(local(2099, Calendar.MARCH, 31), mar.dueDateMillis)
     }
 
     @Test

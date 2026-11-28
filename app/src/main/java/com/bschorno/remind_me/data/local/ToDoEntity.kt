@@ -15,6 +15,7 @@ data class ToDoEntity(
     val description: String,
     val dueDateMillis: Long?,
     val recurrenceInterval: String,
+    val recurrenceAnchorMillis: Long? = null,
     val iconName: String,
     val category: String,
     val priority: String,
@@ -29,6 +30,7 @@ data class ToDoEntity(
             title = title,
             description = description,
             dueDateMillis = dueDateMillis,
+            recurrenceAnchorMillis = recurrenceAnchorMillis,
             recurrenceInterval = try {
                 RecurrenceInterval.valueOf(recurrenceInterval)
             } catch (e: Exception) {
@@ -52,6 +54,7 @@ data class ToDoEntity(
                 description = item.description,
                 dueDateMillis = item.dueDateMillis,
                 recurrenceInterval = item.recurrenceInterval.name,
+                recurrenceAnchorMillis = item.recurrenceAnchorMillis,
                 iconName = item.icon.iconName,
                 category = item.category,
                 priority = item.priority.name,

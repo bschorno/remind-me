@@ -472,6 +472,10 @@ fun AddEditToDoDialog(
                                 icon = icon,
                                 recurrenceInterval = recurrenceInterval,
                                 dueDateMillis = dueDateMillis,
+                                // Keep the series anchor unless the user picked a new date,
+                                // which then starts a new series (null = anchored at due date).
+                                recurrenceAnchorMillis = editingToDo?.recurrenceAnchorMillis
+                                    ?.takeIf { dueDateMillis == editingToDo?.dueDateMillis },
                                 notificationEnabled = notificationEnabled,
                                 isCompleted = editingToDo?.isCompleted ?: false,
                                 completedAtMillis = editingToDo?.completedAtMillis,

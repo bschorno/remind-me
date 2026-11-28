@@ -6,6 +6,9 @@ data class ToDoItem(
     val description: String = "",
     val dueDateMillis: Long? = null,
     val recurrenceInterval: RecurrenceInterval = RecurrenceInterval.NONE,
+    /** Date the recurring series was set to; next dates are computed from it so
+     *  monthly/yearly series don't drift after a short month. Null = [dueDateMillis]. */
+    val recurrenceAnchorMillis: Long? = null,
     val icon: ToDoIcon = ToDoIcon.CHECK,
     val category: String = "General",
     val priority: Priority = Priority.MEDIUM,

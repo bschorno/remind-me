@@ -9,6 +9,7 @@ import com.bschorno.remind_me.data.local.AppDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,8 +18,7 @@ import org.junit.runner.RunWith
  * Upgrades a database created from the oldest exported schema (app/schemas) to the current
  * version through ALL_MIGRATIONS and checks that Room accepts the result and no data is lost.
  *
- * With a single schema version this only verifies the setup; it becomes a real upgrade test
- * as soon as version 2 exists. For migrations that transform data, add a dedicated test that
+ * For migrations that transform data, add a dedicated test that
  * uses helper.runMigrationsAndValidate(TEST_DB, toVersion, true, MIGRATION_x_y) and checks
  * the transformed rows.
  */
@@ -60,6 +60,9 @@ class MigrationTest {
             assertNotNull(item)
             assertEquals("Water plants", item!!.title)
             assertEquals("WEEKLY", item.recurrenceInterval)
+            assertEquals(1767225600000, item.dueDateMillis)
+            // Added in v2; pre-existing rows have no anchor and fall back to their due date.
+            assertNull(item.recurrenceAnchorMillis)
         } finally {
             db.close()
         }
