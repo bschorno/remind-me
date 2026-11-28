@@ -3,8 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Exact alarms via the user-granted SCHEDULE_EXACT_ALARM only (Settings > Alarms &
+         reminders; the in-app banner links there). USE_EXACT_ALARM is deliberately absent:
+         Google Play restricts it to alarm-clock and calendar apps, and since it's granted
+         automatically it also hid the banner. Without the grant, AlarmScheduler falls back
+         to inexact alarms and AlarmRestoreReceiver re-arms them as exact once granted. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
