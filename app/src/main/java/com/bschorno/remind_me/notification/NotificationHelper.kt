@@ -18,6 +18,7 @@ object NotificationHelper {
     const val EXTRA_TODO_ID = "extra_todo_id"
     const val EXTRA_TODO_TITLE = "extra_todo_title"
     const val EXTRA_TODO_DESC = "extra_todo_desc"
+    const val EXTRA_DUE_MILLIS = "extra_due_millis"
     const val ACTION_COMPLETE_TODO = "com.bschorno.remind_me.ACTION_COMPLETE_TODO"
     const val ACTION_SNOOZE_TODO = "com.bschorno.remind_me.ACTION_SNOOZE_TODO"
     const val SNOOZE_DURATION_MILLIS = 15 * 60 * 1000L

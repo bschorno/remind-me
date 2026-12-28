@@ -65,6 +65,8 @@ class MigrationTest {
             assertNull(item.snoozedUntilMillis)
             // Added in v4 (recurrenceAnchorMillis dropped); existing series repeat every 1 unit.
             assertEquals(1, item.recurrenceEvery)
+            // Added in v5; existing tasks don't repeat their reminder daily.
+            assertEquals(false, item.repeatReminderDaily)
         } finally {
             db.close()
         }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Remind Me app icon, Personal Style app-icon kit: 1024 canvas on a 64px grid, glyph inside
+       the central 576px, gneiss ground, one copper signal (the clapper). The rx is for preview
+       only; Android and iOS exports are full squares and the system applies its own mask.
+       Source of truth for res/drawable/ic_launcher_*.xml, ic_notification.xml and the PNGs that
+       IconGeneratorTest renders: keep the coordinates in sync. -->
+  <title>Remind Me</title>
+  <rect width="1024" height="1024" rx="224" fill="#1d1b17"/>
+  <g fill="#f1ece6">
+    <rect x="480" y="256" width="64" height="64"/>          <!-- crown -->
+    <path d="M320 640 V512 A192 192 0 0 1 704 512 V640 Z"/>  <!-- dome and body -->
+    <rect x="256" y="640" width="512" height="64"/>          <!-- lip -->
+  </g>
+  <path d="M448 736 A64 64 0 0 0 576 736 Z" fill="#c47d3e"/>  <!-- clapper -->
+</svg>

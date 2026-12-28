@@ -20,7 +20,12 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
             AlarmScheduler.ACTION_SHOW_REMINDER -> {
                 val title = intent.getStringExtra(NotificationHelper.EXTRA_TODO_TITLE) ?: context.getString(R.string.notification_fallback_title)
                 val desc = intent.getStringExtra(NotificationHelper.EXTRA_TODO_DESC) ?: ""
-                NotificationHelper.showNotification(context, todoId, title, desc)
+                val dueMillis = intent.getLongExtra(NotificationHelper.EXTRA_DUE_MILLIS, -1L)
+                // A daily repeat (or a late alarm) fires after the due time: say "Overdue".
+                val isOverdue = dueMillis != -1L && dueMillis < System.currentTimeMillis() - OVERDUE_GRACE_MILLIS
+                NotificationHelper.showNotification(context, todoId, title, desc, isOverdue)
+                // Arms the next daily repeat if the task has one; a no-op otherwise.
+                runInRepository(context) { it.rearmDailyReminder(todoId) }
             }
             NotificationHelper.ACTION_COMPLETE_TODO -> {
                 NotificationHelper.cancelNotification(context, todoId)
@@ -33,6 +38,11 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
                 runInRepository(context) { it.snoozeToDo(todoId, until) }
             }
         }
+    }
+
+    private companion object {
+        /** Alarms can fire a little late; within this window the reminder still reads "due now". */
+        const val OVERDUE_GRACE_MILLIS = 60_000L
     }
 
     private fun runInRepository(context: Context, block: suspend (ToDoRepository) -> Unit) {

@@ -11,35 +11,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Clear
-import androidx.compose.material.icons.rounded.FilterList
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Task
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import com.bschorno.remind_me.ui.components.ExactAlarmPermissionBanner
-import com.bschorno.remind_me.ui.components.NotificationPermissionBanner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,17 +31,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.bschorno.remind_me.R
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.bschorno.remind_me.R
 import com.bschorno.remind_me.data.model.ToDoItem
+import com.bschorno.remind_me.ui.components.ExactAlarmPermissionBanner
+import com.bschorno.remind_me.ui.components.NotificationPermissionBanner
+import com.bschorno.remind_me.ui.components.PsButton
+import com.bschorno.remind_me.ui.components.PsButtonSize
+import com.bschorno.remind_me.ui.components.PsButtonVariant
+import com.bschorno.remind_me.ui.components.PsChip
+import com.bschorno.remind_me.ui.components.PsIcon
+import com.bschorno.remind_me.ui.components.PsIconButton
+import com.bschorno.remind_me.ui.components.PsOverline
+import com.bschorno.remind_me.ui.components.PsSegmentedControl
+import com.bschorno.remind_me.ui.components.PsTextField
 import com.bschorno.remind_me.ui.components.ToDoItemCard
+import com.bschorno.remind_me.ui.theme.PersonalStyle
+import com.bschorno.remind_me.ui.theme.PsType
+import com.bschorno.remind_me.ui.theme.Radius
 import com.bschorno.remind_me.ui.viewmodel.ToDoFilterStatus
 import com.bschorno.remind_me.ui.viewmodel.ToDoSortOrder
 import com.bschorno.remind_me.ui.viewmodel.ToDoUiState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ToDoListPane(
     uiState: ToDoUiState,
@@ -72,21 +66,26 @@ fun ToDoListPane(
     onSortOrderChange: (ToDoSortOrder) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val c = PersonalStyle.colors
     var showSortMenu by remember { mutableStateOf(false) }
+    val hasTasks = uiState.toDos.isNotEmpty()
 
     Scaffold(
+        containerColor = c.surface0,
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddToDo,
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = stringResource(R.string.list_create_task),
-                    modifier = Modifier.size(28.dp)
+            // Hidden on an empty list: the empty state offers the same action.
+            if (hasTasks) {
+                ExtendedFloatingActionButton(
+                    onClick = onAddToDo,
+                    icon = { PsIcon(R.drawable.ic_lucide_plus, contentDescription = null) },
+                    text = { Text(stringResource(R.string.list_create_task), style = PsType.label) },
+                    shape = Radius.md,
+                    containerColor = c.accent,
+                    contentColor = c.onAccent,
+                    elevation = FloatingActionButtonDefaults.elevation(
+                        defaultElevation = 3.dp, pressedElevation = 3.dp,
+                        focusedElevation = 3.dp, hoveredElevation = 3.dp
+                    )
                 )
             }
         },
@@ -97,137 +96,111 @@ fun ToDoListPane(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Header / App Title
+            // Header: a mono overline with the count above the page title.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp)
             ) {
+                val pending = uiState.toDos.count { !it.isCompleted }
+                PsOverline(pluralStringResource(R.plurals.list_pending_count, pending, pending))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.list_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = uiState.filteredToDos.count { !it.isCompleted }.let { pluralStringResource(R.plurals.list_pending_count, it, it) },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = PsType.title1,
+                    color = c.ink
                 )
             }
 
-            // Notification & Exact Alarm Permission Banners
             NotificationPermissionBanner()
             ExactAlarmPermissionBanner()
 
-            Column(
+            PsTextField(
+                value = uiState.searchQuery,
+                onValueChange = onSearchQueryChange,
+                placeholder = stringResource(R.string.list_search_placeholder),
+                leadingIcon = R.drawable.ic_lucide_search,
+                trailingIcon = if (uiState.searchQuery.isNotEmpty()) {
+                    {
+                        PsIconButton(
+                            icon = R.drawable.ic_lucide_x,
+                            contentDescription = stringResource(R.string.list_clear_search),
+                            onClick = { onSearchQueryChange("") },
+                            tint = c.inkMuted
+                        )
+                    }
+                } else null,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                // Search Bar
-                OutlinedTextField(
-                    value = uiState.searchQuery,
-                    onValueChange = onSearchQueryChange,
-                    placeholder = { Text(stringResource(R.string.list_search_placeholder)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = stringResource(R.string.list_search)
-                        )
-                    },
-                    trailingIcon = {
-                        if (uiState.searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { onSearchQueryChange("") }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Clear,
-                                    contentDescription = stringResource(R.string.list_clear_search)
-                                )
-                            }
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(24.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                    .padding(horizontal = 16.dp)
+            )
 
-            // Status Tabs (All, Pending, Completed)
-            PrimaryTabRow(
-                selectedTabIndex = uiState.filterStatus.ordinal,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                ToDoFilterStatus.entries.forEach { status ->
-                    Tab(
-                        selected = uiState.filterStatus == status,
-                        onClick = { onFilterStatusChange(status) },
-                        text = {
-                            Text(
-                                text = stringResource(status.labelRes),
-                                fontWeight = if (uiState.filterStatus == status) FontWeight.Bold else FontWeight.Normal
-                            )
-                        }
-                    )
-                }
-            }
+            Spacer(Modifier.height(12.dp))
 
-            Spacer(modifier = Modifier.height(8.dp))
+            PsSegmentedControl(
+                options = ToDoFilterStatus.entries.map { stringResource(it.labelRes) },
+                selectedIndex = uiState.filterStatus.ordinal,
+                onSelect = { onFilterStatusChange(ToDoFilterStatus.entries[it]) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
 
-            // Category Chips & Sort Button Row
+            Spacer(Modifier.height(8.dp))
+
+            // Category chips and the sort menu
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
             ) {
-                // Scrollable category filter chips
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .weight(1f)
                         .horizontalScroll(rememberScrollState())
                 ) {
-                    FilterChip(
+                    PsChip(
+                        label = stringResource(R.string.list_all_categories),
                         selected = uiState.selectedCategory == null,
-                        onClick = { onCategoryChange(null) },
-                        label = { Text(stringResource(R.string.list_all_categories)) }
+                        onClick = { onCategoryChange(null) }
                     )
                     uiState.categories.forEach { category ->
-                        FilterChip(
+                        PsChip(
+                            label = category,
                             selected = uiState.selectedCategory.equals(category, ignoreCase = true),
-                            onClick = { onCategoryChange(category) },
-                            label = { Text(category) }
+                            onClick = { onCategoryChange(category) }
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(Modifier.width(8.dp))
 
-                // Sort Dropdown Button
                 Box {
-                    OutlinedButton(
+                    PsButton(
+                        text = stringResource(uiState.sortOrder.labelRes),
                         onClick = { showSortMenu = true },
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.FilterList,
-                            contentDescription = stringResource(R.string.list_sort_options),
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(uiState.sortOrder.labelRes),
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
-
+                        variant = PsButtonVariant.Ghost,
+                        size = PsButtonSize.Small,
+                        icon = R.drawable.ic_lucide_arrow_down_up
+                    )
                     DropdownMenu(
                         expanded = showSortMenu,
-                        onDismissRequest = { showSortMenu = false }
+                        onDismissRequest = { showSortMenu = false },
+                        containerColor = c.surface1
                     ) {
+                        PsOverline(
+                            stringResource(R.string.list_sort_options),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
                         ToDoSortOrder.entries.forEach { order ->
+                            val selected = order == uiState.sortOrder
                             DropdownMenuItem(
-                                text = { Text(stringResource(order.labelRes)) },
+                                text = { Text(stringResource(order.labelRes), style = PsType.label, color = c.ink) },
+                                trailingIcon = if (selected) {
+                                    { PsIcon(R.drawable.ic_lucide_check, contentDescription = null, tint = c.accentText) }
+                                } else null,
                                 onClick = {
                                     onSortOrderChange(order)
                                     showSortMenu = false
@@ -238,54 +211,25 @@ fun ToDoListPane(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-            // To-Do Item List or Empty State
             if (uiState.filteredToDos.isEmpty()) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp)
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Task,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                            modifier = Modifier.size(80.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = stringResource(if (uiState.toDos.isEmpty()) R.string.list_empty_title else R.string.list_no_match_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = if (uiState.toDos.isEmpty())
-                                stringResource(R.string.list_empty_body)
-                            else
-                                stringResource(R.string.list_no_match_body),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
+                EmptyState(
+                    hasTasks = hasTasks,
+                    onAddToDo = onAddToDo,
+                    onClearFilters = {
+                        onSearchQueryChange("")
+                        onCategoryChange(null)
+                        onFilterStatusChange(ToDoFilterStatus.ALL)
                     }
-                }
+                )
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    items(
-                        items = uiState.filteredToDos,
-                        key = { it.id }
-                    ) { item ->
+                    items(items = uiState.filteredToDos, key = { it.id }) { item ->
                         ToDoItemCard(
                             item = item,
                             isSelected = item.id == uiState.selectedToDoId,
@@ -294,6 +238,63 @@ fun ToDoListPane(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Says what goes here and offers the action. */
+@Composable
+private fun EmptyState(
+    hasTasks: Boolean,
+    onAddToDo: () -> Unit,
+    onClearFilters: () -> Unit
+) {
+    val c = PersonalStyle.colors
+    Box(
+        contentAlignment = Alignment.TopCenter,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 64.dp)
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.widthIn(max = 480.dp)
+        ) {
+            PsIcon(
+                icon = if (hasTasks) R.drawable.ic_lucide_search else R.drawable.ic_lucide_list_checks,
+                contentDescription = null,
+                size = 24.dp,
+                tint = c.inkMuted
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(if (hasTasks) R.string.list_no_match_title else R.string.list_empty_title),
+                style = PsType.title2,
+                color = c.ink,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(if (hasTasks) R.string.list_no_match_body else R.string.list_empty_body),
+                style = PsType.body,
+                color = c.inkMuted,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(24.dp))
+            if (hasTasks) {
+                PsButton(
+                    text = stringResource(R.string.list_clear_filters),
+                    onClick = onClearFilters,
+                    variant = PsButtonVariant.Secondary
+                )
+            } else {
+                PsButton(
+                    text = stringResource(R.string.list_create_task),
+                    onClick = onAddToDo,
+                    size = PsButtonSize.Large,
+                    icon = R.drawable.ic_lucide_plus
+                )
             }
         }
     }

@@ -1,18 +1,18 @@
 package com.bschorno.remind_me.ui.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerColors
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -20,10 +20,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.bschorno.remind_me.R
 import androidx.compose.ui.unit.dp
+import com.bschorno.remind_me.R
+import com.bschorno.remind_me.ui.theme.PersonalStyle
+import com.bschorno.remind_me.ui.theme.PsType
+import com.bschorno.remind_me.ui.theme.Radius
 import java.util.Calendar
 import java.util.TimeZone
+
+/** Copper only as a fill: the selected day is accent, today is outlined with accent-text. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun psDatePickerColors(): DatePickerColors {
+    val c = PersonalStyle.colors
+    return DatePickerDefaults.colors(
+        containerColor = c.surface1,
+        titleContentColor = c.inkMuted,
+        headlineContentColor = c.ink,
+        weekdayContentColor = c.inkMuted,
+        subheadContentColor = c.inkMuted,
+        navigationContentColor = c.ink,
+        yearContentColor = c.ink,
+        currentYearContentColor = c.accentText,
+        selectedYearContentColor = c.onAccent,
+        selectedYearContainerColor = c.accent,
+        dayContentColor = c.ink,
+        selectedDayContentColor = c.onAccent,
+        selectedDayContainerColor = c.accent,
+        todayContentColor = c.accentText,
+        todayDateBorderColor = c.accent,
+        dividerColor = c.line
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,26 +71,32 @@ fun TaskDatePickerDialog(
             override fun isSelectableYear(year: Int) = year >= currentYear
         }
     )
+    val colors = psDatePickerColors()
 
     DatePickerDialog(
         onDismissRequest = onDismiss,
+        shape = Radius.xl,
+        colors = colors,
         confirmButton = {
-            TextButton(
+            PsButton(
+                text = stringResource(R.string.picker_confirm_date),
                 onClick = {
                     datePickerState.selectedDateMillis?.let { onDateSelected(it) }
                     onDismiss()
-                }
-            ) {
-                Text(stringResource(R.string.picker_confirm_date))
-            }
+                },
+                modifier = Modifier.padding(end = 16.dp, bottom = 8.dp)
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            PsButton(
+                text = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+                variant = PsButtonVariant.Ghost,
+                modifier = Modifier.padding(end = 8.dp, bottom = 8.dp)
+            )
         }
     ) {
-        DatePicker(state = datePickerState)
+        DatePicker(state = datePickerState, colors = colors)
     }
 }
 
@@ -74,6 +108,7 @@ fun TaskTimePickerDialog(
     onTimeSelected: (hour: Int, minute: Int) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val c = PersonalStyle.colors
     val timePickerState = rememberTimePickerState(
         initialHour = initialHour,
         initialMinute = initialMinute,
@@ -82,23 +117,26 @@ fun TaskTimePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = Radius.xl,
+        containerColor = c.surface1,
         confirmButton = {
-            TextButton(
+            PsButton(
+                text = stringResource(R.string.picker_confirm_time),
                 onClick = {
                     onTimeSelected(timePickerState.hour, timePickerState.minute)
                     onDismiss()
                 }
-            ) {
-                Text(stringResource(R.string.picker_confirm_time))
-            }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            PsButton(
+                text = stringResource(R.string.action_cancel),
+                onClick = onDismiss,
+                variant = PsButtonVariant.Ghost
+            )
         },
         title = {
-            Text(text = stringResource(R.string.picker_select_time))
+            Text(text = stringResource(R.string.picker_select_time), style = PsType.title3, color = c.ink)
         },
         text = {
             Column(
@@ -107,7 +145,25 @@ fun TaskTimePickerDialog(
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TimePicker(state = timePickerState)
+                TimePicker(
+                    state = timePickerState,
+                    colors = TimePickerDefaults.colors(
+                        clockDialColor = c.surface2,
+                        clockDialSelectedContentColor = c.onAccent,
+                        clockDialUnselectedContentColor = c.ink,
+                        selectorColor = c.accent,
+                        containerColor = c.surface1,
+                        periodSelectorBorderColor = c.lineStrong,
+                        periodSelectorSelectedContainerColor = c.accentSoft,
+                        periodSelectorUnselectedContainerColor = c.surface1,
+                        periodSelectorSelectedContentColor = c.ink,
+                        periodSelectorUnselectedContentColor = c.inkMuted,
+                        timeSelectorSelectedContainerColor = c.accentSoft,
+                        timeSelectorUnselectedContainerColor = c.surface2,
+                        timeSelectorSelectedContentColor = c.ink,
+                        timeSelectorUnselectedContentColor = c.ink
+                    )
+                )
             }
         }
     )

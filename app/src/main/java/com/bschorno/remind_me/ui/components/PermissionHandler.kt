@@ -13,42 +13,25 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AlarmOff
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.bschorno.remind_me.ui.theme.PersonalStyle
+import com.bschorno.remind_me.ui.theme.PsType
+import com.bschorno.remind_me.ui.theme.Radius
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.bschorno.remind_me.R
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -127,69 +110,27 @@ fun NotificationPermissionBanner(
         exit = fadeOut(),
         modifier = modifier
     ) {
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer
-            ),
-            shape = RoundedCornerShape(16.dp),
+        PsAlert(
+            title = stringResource(R.string.permission_notifications_title),
+            text = stringResource(R.string.permission_notifications_body),
+            icon = R.drawable.ic_lucide_bell_off,
+            tone = PsTone.Warning,
+            onDismiss = { dismissed = true },
+            dismissLabel = stringResource(R.string.action_dismiss_banner),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.NotificationsOff,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.size(28.dp)
-                )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.permission_notifications_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                    Text(
-                        text = stringResource(R.string.permission_notifications_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Button(
-                    onClick = {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(stringResource(R.string.permission_notifications_enable), style = MaterialTheme.typography.labelMedium)
-                }
-
-                IconButton(
-                    onClick = { dismissed = true },
-                    modifier = Modifier.size(24.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.action_dismiss_banner),
-                        tint = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                }
-            }
+            PsButton(
+                text = stringResource(R.string.permission_notifications_enable),
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                variant = PsButtonVariant.Secondary,
+                size = PsButtonSize.Small
+            )
         }
     }
 }
@@ -224,65 +165,23 @@ fun ExactAlarmPermissionBanner(
         exit = fadeOut(),
         modifier = modifier
     ) {
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-            ),
-            shape = RoundedCornerShape(16.dp),
+        PsAlert(
+            title = stringResource(R.string.permission_exact_alarm_title),
+            text = stringResource(R.string.permission_exact_alarm_body),
+            icon = R.drawable.ic_lucide_alarm_clock_off,
+            tone = PsTone.Info,
+            onDismiss = { dismissed = true },
+            dismissLabel = stringResource(R.string.action_dismiss_banner),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.AlarmOff,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                    modifier = Modifier.size(28.dp)
-                )
-
-                Spacer(modifier = Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.permission_exact_alarm_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                    Text(
-                        text = stringResource(R.string.permission_exact_alarm_body),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.9f)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Button(
-                    onClick = { openExactAlarmSettings(context) },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(stringResource(R.string.permission_exact_alarm_fix), style = MaterialTheme.typography.labelMedium)
-                }
-
-                IconButton(
-                    onClick = { dismissed = true },
-                    modifier = Modifier.size(24.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.action_dismiss_banner),
-                        tint = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                }
-            }
+            PsButton(
+                text = stringResource(R.string.permission_exact_alarm_fix),
+                onClick = { openExactAlarmSettings(context) },
+                variant = PsButtonVariant.Secondary,
+                size = PsButtonSize.Small
+            )
         }
     }
 }
@@ -292,45 +191,42 @@ fun ExactAlarmPermissionDialog(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    val c = PersonalStyle.colors
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = {
-            Icon(
-                imageVector = Icons.Rounded.NotificationsActive,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp)
-            )
-        },
+        shape = Radius.xl,
+        containerColor = c.surface1,
+        icon = { PsIcon(R.drawable.ic_lucide_bell_ring, contentDescription = null, size = 24.dp, tint = c.ink) },
         title = {
             Text(
                 text = stringResource(R.string.permission_exact_dialog_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                style = PsType.title3,
+                color = c.ink
             )
         },
         text = {
             Text(
                 text = stringResource(R.string.permission_exact_dialog_body),
-                style = MaterialTheme.typography.bodyMedium
+                style = PsType.body,
+                color = c.inkMuted
             )
         },
         confirmButton = {
-            Button(
+            PsButton(
+                text = stringResource(R.string.permission_open_settings),
                 onClick = {
                     openExactAlarmSettings(context)
                     onDismiss()
-                },
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(stringResource(R.string.permission_open_settings))
-            }
+                }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.permission_later))
-            }
+            PsButton(
+                text = stringResource(R.string.permission_later),
+                onClick = onDismiss,
+                variant = PsButtonVariant.Ghost
+            )
         }
     )
 }

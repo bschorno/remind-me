@@ -125,6 +125,13 @@ class ToDoRepositoryImpl(
         snoozed
     }
 
+    override suspend fun rearmDailyReminder(id: Long) = alarmLock.withLock {
+        val item = toDoDao.getToDoByIdDirect(id)?.toDomainModel() ?: return@withLock
+        // scheduleAlarm picks the first repeat after now, or cancels when the task was
+        // completed, muted or undated meanwhile.
+        if (item.repeatReminderDaily) AlarmScheduler.scheduleAlarm(context, item)
+    }
+
     // Takes no lock itself: it delegates to updateToDo/completeToDo, which do.
     override suspend fun toggleToDoCompletion(id: Long): ToDoItem? {
         val currentItem = toDoDao.getToDoByIdDirect(id)?.toDomainModel() ?: return null

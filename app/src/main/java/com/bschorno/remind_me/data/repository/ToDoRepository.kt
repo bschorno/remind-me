@@ -15,6 +15,8 @@ interface ToDoRepository {
     suspend fun toggleToDoCompletion(id: Long): ToDoItem?
     /** Re-notify at [untilMillis] without moving the due date. No-op for completed items. */
     suspend fun snoozeToDo(id: Long, untilMillis: Long): ToDoItem?
+    /** After a reminder fired: arm the next daily repeat if the task has one (see [ToDoItem.repeatReminderDaily]). */
+    suspend fun rearmDailyReminder(id: Long)
     /**
      * Re-registers alarms for all pending future reminders.
      * @param notifyOverdue also post notifications for reminders whose due time already

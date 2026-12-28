@@ -1,33 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (monochrome) icon: the foreground glyph in one color; the launcher tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Bell Loop -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M 51,35.5 C 51,32.5 52.3,30 54,30 C 55.7,30 57,32.5 57,35.5"
-        android:strokeColor="#FF000000"
-        android:strokeLineCap="round"
-        android:strokeWidth="3.5" />
+    <group
+        android:scaleX="0.0703125"
+        android:scaleY="0.0703125"
+        android:translateX="18"
+        android:translateY="18">
 
-    <!-- Bell Body Outline -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M 54,36.5 C 46.5,36.5 43.5,43 42.5,50.5 C 41.5,58 38,62.5 33,64.5 C 32.2,64.8 31.5,65.6 31.5,66.5 C 31.5,67.6 32.4,68.5 33.5,68.5 L 74.5,68.5 C 75.6,68.5 76.5,67.6 76.5,66.5 C 76.5,65.6 75.8,64.8 75,64.5 C 70,62.5 66.5,58 65.5,50.5 C 64.5,43 61.5,36.5 54,36.5 Z"
-        android:strokeColor="#FF000000"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="3.5" />
-
-    <!-- Bell Clapper -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M 49.5,68.5 A 4.5,4.5 0 0,0 58.5,68.5"
-        android:strokeColor="#FF000000"
-        android:strokeLineCap="round"
-        android:strokeWidth="3.5" />
-
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M480,256h64v64h-64z M320,640V512A192,192 0,0 1,704 512V640Z M256,640h512v64h-512z M448,736A64,64 0,0 0,576 736Z" />
+    </group>
 </vector>

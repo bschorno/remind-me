@@ -25,7 +25,9 @@ data class ToDoEntity(
     val completedAtMillis: Long?,
     val createdAtMillis: Long,
     val notificationEnabled: Boolean,
-    val snoozedUntilMillis: Long? = null
+    val snoozedUntilMillis: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val repeatReminderDaily: Boolean = false
 ) {
     fun toDomainModel(): ToDoItem {
         return ToDoItem(
@@ -46,7 +48,8 @@ data class ToDoEntity(
             completedAtMillis = completedAtMillis,
             createdAtMillis = createdAtMillis,
             notificationEnabled = notificationEnabled,
-            snoozedUntilMillis = snoozedUntilMillis
+            snoozedUntilMillis = snoozedUntilMillis,
+            repeatReminderDaily = repeatReminderDaily
         )
     }
 
@@ -66,7 +69,8 @@ data class ToDoEntity(
                 completedAtMillis = item.completedAtMillis,
                 createdAtMillis = item.createdAtMillis,
                 notificationEnabled = item.notificationEnabled,
-                snoozedUntilMillis = item.snoozedUntilMillis
+                snoozedUntilMillis = item.snoozedUntilMillis,
+                repeatReminderDaily = item.repeatReminderDaily
             )
         }
     }

@@ -10,18 +10,17 @@
 
     <!-- Common -->
     <string name="action_cancel">Cancel</string>
-    <string name="action_delete">Delete</string>
     <string name="action_back">Back</string>
     <string name="action_dismiss_banner">Dismiss banner</string>
     <string name="no_due_date_set">No due date set</string>
-    <string name="priority_label">%1$s Priority</string>
+    <string name="priority_label">%1$s priority</string>
 
     <!-- Enums -->
     <string name="priority_low">Low</string>
     <string name="priority_medium">Medium</string>
     <string name="priority_high">High</string>
 
-    <string name="recurrence_none">No Recurrence</string>
+    <string name="recurrence_none">Does not repeat</string>
     <string name="recurrence_daily">Daily</string>
     <string name="recurrence_weekly">Weekly</string>
     <string name="recurrence_monthly">Monthly</string>
@@ -70,7 +69,7 @@
     <string name="icon_book">Reading</string>
     <string name="icon_home">Home</string>
     <string name="icon_star">Important</string>
-    <string name="icon_call">Phone Call</string>
+    <string name="icon_call">Phone call</string>
     <string name="icon_event">Event</string>
     <string name="icon_other">Other</string>
 
@@ -78,10 +77,10 @@
     <string name="filter_pending">Pending</string>
     <string name="filter_completed">Completed</string>
 
-    <string name="sort_due_date">Due Date</string>
+    <string name="sort_due_date">Due date</string>
     <string name="sort_priority">Priority</string>
     <string name="sort_title">Title</string>
-    <string name="sort_created_at">Created Date</string>
+    <string name="sort_created_at">Date created</string>
 
     <!-- Task list -->
     <string name="list_title">Remind Me</string>
@@ -89,66 +88,69 @@
         <item quantity="one">%d pending task</item>
         <item quantity="other">%d pending tasks</item>
     </plurals>
-    <string name="list_search_placeholder">Search tasks…</string>
-    <string name="list_search">Search</string>
+    <string name="list_search_placeholder">Search tasks</string>
     <string name="list_clear_search">Clear search</string>
-    <string name="list_all_categories">All Categories</string>
-    <string name="list_sort_options">Sort options</string>
+    <string name="list_all_categories">All categories</string>
+    <string name="list_sort_options">Sort by</string>
     <string name="list_create_task">Create task</string>
-    <string name="list_empty_title">No tasks yet!</string>
-    <string name="list_empty_body">Tap the + button below to create your first task and stay organized.</string>
-    <string name="list_no_match_title">No matching tasks found</string>
-    <string name="list_no_match_body">Try adjusting your search query, category, or status filters.</string>
-    <string name="card_overdue">Overdue: %1$s</string>
+    <string name="list_empty_title">No tasks yet</string>
+    <string name="list_empty_body">Tasks you create show up here with their due dates and reminders.</string>
+    <string name="list_no_match_title">No tasks match</string>
+    <string name="list_no_match_body">Try another search, category or status.</string>
+    <string name="list_clear_filters">Clear filters</string>
+    <string name="card_overdue">Overdue · %1$s</string>
 
     <!-- Task details -->
-    <string name="detail_empty_title">Select a task</string>
-    <string name="detail_empty_body">Choose a task from the list on the left to view details, edit, or manage schedules.</string>
-    <string name="detail_title">Task Details</string>
+    <string name="detail_empty_title">No task selected</string>
+    <string name="detail_empty_body">Select a task from the list to see its details, edit it or change its schedule.</string>
+    <string name="detail_title">Task details</string>
     <string name="detail_share">Share task</string>
-    <string name="detail_edit">Edit Task</string>
-    <string name="detail_delete">Delete Task</string>
+    <string name="detail_edit">Edit task</string>
+    <string name="detail_delete">Delete task</string>
     <string name="detail_share_subject">Task: %1$s</string>
     <string name="detail_share_due"> (Due: %1$s)</string>
-    <string name="detail_reopen">Completed (Tap to reopen)</string>
-    <string name="detail_complete_recurring">Complete &amp; Reset Recurrence</string>
-    <string name="detail_mark_complete">Mark Complete</string>
-    <string name="detail_recurring_hint">This task repeats (%1$s). Completing it schedules the next one counted from the day you complete it.</string>
-    <string name="detail_schedule_header">Schedule &amp; Reminders</string>
-    <string name="detail_due_date">Due Date</string>
+    <string name="detail_reopen">Reopen task</string>
+    <string name="detail_complete_recurring">Complete and schedule next</string>
+    <string name="detail_mark_complete">Mark complete</string>
+    <string name="detail_recurring_hint">This task repeats (%1$s). Completing it schedules the next one, counted from the day you complete it.</string>
+    <string name="detail_schedule_header">Schedule and reminders</string>
+    <string name="detail_due_date">Due date</string>
     <string name="detail_recurrence">Recurrence</string>
-    <string name="detail_notification">Notification</string>
-    <string name="detail_notification_enabled">Enabled</string>
-    <string name="detail_notification_disabled">Disabled</string>
+    <string name="detail_notification">Reminder</string>
+    <string name="detail_notification_enabled">On</string>
+    <string name="detail_notification_daily">On, daily until done</string>
+    <string name="detail_notification_disabled">Off</string>
     <string name="detail_description">Description</string>
-    <string name="detail_no_description">No description provided.</string>
-    <string name="detail_created">Created: %1$s</string>
-    <string name="detail_completed">Completed: %1$s</string>
-    <string name="detail_delete_confirm">Are you sure you want to delete \'%1$s\'? This action cannot be undone.</string>
+    <string name="detail_no_description">No description</string>
+    <string name="detail_created">Created %1$s</string>
+    <string name="detail_completed">Completed %1$s</string>
+    <string name="detail_delete_confirm">“%1$s” will be deleted. You can\'t undo this.</string>
+    <string name="detail_delete_title">Delete this task?</string>
 
     <!-- Add / edit dialog -->
-    <string name="edit_title_new">Create New Task</string>
-    <string name="edit_title_edit">Edit Task</string>
-    <string name="edit_task_title">Task Title *</string>
-    <string name="edit_title_error">Title cannot be empty</string>
-    <string name="edit_description">Description (Optional)</string>
+    <string name="edit_title_new">New task</string>
+    <string name="edit_title_edit">Edit task</string>
+    <string name="edit_task_title">Title</string>
+    <string name="edit_title_error">Enter a title for this task.</string>
+    <string name="edit_description">Description (optional)</string>
     <string name="edit_priority">Priority</string>
     <string name="edit_category">Category</string>
-    <string name="edit_category_name">Category Name</string>
     <string name="edit_icon">Icon</string>
-    <string name="edit_due_date_time">Due Date &amp; Time</string>
-    <string name="edit_due_in_past">This time has already passed</string>
+    <string name="edit_due_date_time">Due date and time</string>
+    <string name="edit_due_in_past">This time has passed. Pick a later one.</string>
     <string name="edit_clear_due_date">Clear due date</string>
-    <string name="edit_set_due">Set</string>
+    <string name="edit_set_due">Set date</string>
     <string name="edit_change_due">Change</string>
     <string name="edit_repeat">Repeat</string>
     <string name="edit_repeat_every">Every</string>
     <string name="edit_repeat_decrease">Decrease repeat interval</string>
     <string name="edit_repeat_increase">Increase repeat interval</string>
-    <string name="edit_reminder">Reminder Notification</string>
-    <string name="edit_reminder_hint">Send notification when task is due</string>
-    <string name="edit_create">Create Task</string>
-    <string name="edit_save">Save Changes</string>
+    <string name="edit_reminder">Reminder</string>
+    <string name="edit_reminder_hint">Get a notification when the task is due</string>
+    <string name="edit_repeat_daily">Repeat daily until done</string>
+    <string name="edit_repeat_daily_hint">If the task is overdue, get the reminder again every day at its due time</string>
+    <string name="edit_create">Create task</string>
+    <string name="edit_save">Save changes</string>
     <!-- Category suggestions. Chosen text is stored on the task as-is. -->
     <string name="category_general">General</string>
     <string name="category_work">Work</string>
@@ -157,37 +159,37 @@
     <string name="category_health">Health</string>
 
     <!-- Date & time pickers -->
-    <string name="picker_confirm_date">Confirm Date</string>
-    <string name="picker_confirm_time">Confirm Time</string>
-    <string name="picker_select_time">Select Due Time</string>
+    <string name="picker_confirm_date">Next</string>
+    <string name="picker_confirm_time">Set time</string>
+    <string name="picker_select_time">Due time</string>
 
     <!-- Snackbar messages -->
     <string name="message_task_created">Task created</string>
     <string name="message_task_updated">Task updated</string>
-    <string name="message_task_rescheduled">Task completed! Rescheduled for %1$s</string>
-    <string name="message_task_rescheduled_next_cycle">Task completed! Rescheduled for the next cycle</string>
-    <string name="message_task_completed">Task marked completed</string>
-    <string name="message_task_active">Task marked active</string>
+    <string name="message_task_rescheduled">Task completed. Next one due %1$s</string>
+    <string name="message_task_rescheduled_next_cycle">Task completed. Next one scheduled</string>
+    <string name="message_task_completed">Task completed</string>
+    <string name="message_task_active">Task reopened</string>
     <string name="message_task_deleted">Task deleted</string>
 
     <!-- Permission banners -->
-    <string name="permission_notifications_title">Notifications Disabled</string>
-    <string name="permission_notifications_body">Allow notifications to receive task reminders on time.</string>
-    <string name="permission_notifications_enable">Enable</string>
-    <string name="permission_exact_alarm_title">Exact Alarm Permission</string>
-    <string name="permission_exact_alarm_body">Enable exact alarms in settings so reminders trigger at the precise minute.</string>
-    <string name="permission_exact_alarm_fix">Fix Settings</string>
-    <string name="permission_exact_dialog_title">Exact Reminders Permission</string>
-    <string name="permission_exact_dialog_body">To deliver task reminders precisely on time, Remind Me requires the \'Alarms &amp; Reminders\' permission in Android Settings.\n\nWould you like to open Settings now to enable it?</string>
-    <string name="permission_open_settings">Open Settings</string>
-    <string name="permission_later">Later</string>
+    <string name="permission_notifications_title">Notifications are off</string>
+    <string name="permission_notifications_body">Allow notifications so your reminders arrive on time.</string>
+    <string name="permission_notifications_enable">Allow notifications</string>
+    <string name="permission_exact_alarm_title">Exact alarms are off</string>
+    <string name="permission_exact_alarm_body">Turn on exact alarms in Settings so reminders arrive on the minute.</string>
+    <string name="permission_exact_alarm_fix">Open settings</string>
+    <string name="permission_exact_dialog_title">Allow exact reminders</string>
+    <string name="permission_exact_dialog_body">To send reminders on the minute, Remind Me needs the Alarms and reminders permission. You can turn it on in Settings.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_later">Not now</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_name">To-Do Reminders</string>
+    <string name="notification_channel_name">Task reminders</string>
     <string name="notification_channel_description">Notifications for due tasks and reminders</string>
-    <string name="notification_fallback_title">Task Reminder</string>
+    <string name="notification_fallback_title">Task reminder</string>
     <string name="notification_due_now">Task due now</string>
     <string name="notification_overdue">Overdue</string>
-    <string name="notification_action_complete">Mark Complete</string>
+    <string name="notification_action_complete">Mark complete</string>
     <string name="notification_action_snooze">Snooze %1$d min</string>
 </resources>

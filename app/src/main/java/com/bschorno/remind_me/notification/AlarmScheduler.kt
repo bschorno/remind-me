@@ -13,9 +13,11 @@ object AlarmScheduler {
     const val ACTION_SHOW_REMINDER = "com.bschorno.remind_me.ACTION_SHOW_REMINDER"
 
     fun scheduleAlarm(context: Context, item: ToDoItem) {
-        // The snooze time when snoozed past the due date, otherwise the due date.
-        val dueDateMillis = item.reminderAtMillis ?: return
-        if (dueDateMillis <= System.currentTimeMillis() || !item.notificationEnabled || item.isCompleted) {
+        val now = System.currentTimeMillis()
+        // The snooze time when snoozed past the due date, otherwise the due date; for an
+        // overdue task that repeats daily, its next daily repeat.
+        val dueDateMillis = item.nextReminderAtMillis(now) ?: return
+        if (dueDateMillis <= now || !item.notificationEnabled || item.isCompleted) {
             cancelAlarm(context, item.id)
             return
         }
@@ -26,6 +28,7 @@ object AlarmScheduler {
             putExtra(NotificationHelper.EXTRA_TODO_ID, item.id)
             putExtra(NotificationHelper.EXTRA_TODO_TITLE, item.title)
             putExtra(NotificationHelper.EXTRA_TODO_DESC, item.description)
+            item.dueDateMillis?.let { putExtra(NotificationHelper.EXTRA_DUE_MILLIS, it) }
         }
 
         val pendingIntent = PendingIntent.getBroadcast(

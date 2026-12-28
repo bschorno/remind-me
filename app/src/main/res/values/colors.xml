@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Notification accent; matches PrimaryLight in ui/theme/Color.kt. -->
-    <color name="notification_accent">#FF6750A4</color>
+    <!-- Notification accent: alpenglow copper, the accent token in ui/theme/Color.kt. -->
+    <color name="notification_accent">#FFC47D3E</color>
+    <!-- Window background before Compose draws: surface-0 (values-night has the dark value). -->
+    <color name="window_background">#FFF1ECE6</color>
 </resources>
