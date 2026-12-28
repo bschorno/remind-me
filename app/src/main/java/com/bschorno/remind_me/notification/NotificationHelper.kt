@@ -87,18 +87,19 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val text = when {
+            description.isNotBlank() -> description
+            isOverdue -> context.getString(R.string.notification_overdue)
+            else -> context.getString(R.string.notification_due_now)
+        }
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.notification_accent))
             .setContentTitle(title)
-            .setContentText(
-                when {
-                    description.isNotBlank() -> description
-                    isOverdue -> context.getString(R.string.notification_overdue)
-                    else -> context.getString(R.string.notification_due_now)
-                }
-            )
-            .setStyle(NotificationCompat.BigTextStyle().bigText(if (description.isNotBlank()) description else title))
+            .setContentText(text)
+            // Expanded view shows the same text; the title is already above it.
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openAppPendingIntent)

@@ -1,5 +1,6 @@
 package com.bschorno.remind_me.ui.screens
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +69,7 @@ fun ToDoListPane(
 ) {
     val c = PersonalStyle.colors
     var showSortMenu by remember { mutableStateOf(false) }
+
     val hasTasks = uiState.toDos.isNotEmpty()
 
     Scaffold(
@@ -97,9 +99,13 @@ fun ToDoListPane(
                 .padding(innerPadding)
         ) {
             // Header: a mono overline with the count above the page title.
+            // Focusable so that it, not the search field, takes the initial focus when the
+            // window starts outside touch mode (hardware keyboard): focusing the field would
+            // open the IME on launch. Tab and the D-pad move on to the field as usual.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .focusable()
                     .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp)
             ) {
                 val pending = uiState.toDos.count { !it.isCompleted }
